@@ -1,654 +1,209 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Banner Studio</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #0f1115;
-    color: #e8e8ea;
-    min-height: 100vh;
-    padding: 24px;
-  }
-  .wrap { max-width: 1200px; margin: 0 auto; }
-  h1 { font-size: 28px; margin-bottom: 4px; }
-  .sub { color: #9aa0a6; margin-bottom: 20px; font-size: 14px; }
-  .grid {
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 20px;
-  }
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: 1fr; }
-  }
-  .panel {
-    background: #1a1d23;
-    border: 1px solid #2a2e36;
-    border-radius: 10px;
-    padding: 16px;
-  }
-  label { display: block; font-size: 13px; color: #9aa0a6; margin: 10px 0 4px; }
-  textarea {
-    width: 100%;
-    min-height: 240px;
-    background: #0f1115;
-    color: #e8e8ea;
-    border: 1px solid #2a2e36;
-    border-radius: 6px;
-    padding: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
-    resize: vertical;
-  }
-  select, input[type="text"], input[type="number"] {
-    width: 100%;
-    background: #0f1115;
-    color: #e8e8ea;
-    border: 1px solid #2a2e36;
-    border-radius: 6px;
-    padding: 8px;
-    font-size: 14px;
-  }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .row > * { flex: 1; }
-  .swatches { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .swatch {
-    width: 26px; height: 26px; border-radius: 50%;
-    border: 2px solid transparent; cursor: pointer;
-  }
-  .swatch.active { border-color: #fff; }
-  .checks { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-  .checks label { display: flex; align-items: center; gap: 6px; margin: 0; color: #e8e8ea; font-size: 13px; }
-  .btn {
-    background: #2563eb;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    padding: 10px 14px;
-    font-size: 14px;
-    cursor: pointer;
-    font-weight: 500;
-  }
-  .btn:hover { background: #1d4ed8; }
-  .btn.secondary { background: #374151; }
-  .btn.secondary:hover { background: #4b5563; }
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .cards-area {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
-  }
-  .card {
-    background: #fff;
-    color: #111;
-    border-radius: 8px;
-    overflow: hidden;
-    position: relative;
-  }
-  .card-inner {
-    padding: 32px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .card h2 { font-size: 22px; margin-bottom: 12px; color: #111; }
-  .card .date-line { font-size: 13px; color: #666; margin-bottom: 4px; font-weight: 600; }
-  .card .event { font-size: 15px; line-height: 1.5; margin-bottom: 6px; }
-  .card .event .hl { color: var(--accent); font-weight: 600; }
-  .card .highlight-box {
-    background: #f3f4f6;
-    border-left: 4px solid var(--accent);
-    padding: 10px 12px;
-    margin-top: 12px;
-    border-radius: 4px;
-  }
-  .card .highlight-box .box-title { font-weight: 700; margin-bottom: 4px; font-size: 14px; }
-  .card .highlight-box .box-point { font-size: 13px; line-height: 1.4; margin-bottom: 2px; }
-  .card.dashed { border: 2px dashed var(--accent); }
-  .card.solid-bg { background: var(--accent); color: #fff; }
-  .card.solid-bg h2, .card.solid-bg .event, .card.solid-bg .date-line { color: #fff; }
-  .card.solid-bg .event .hl { color: #fff; text-decoration: underline; }
-  .card.solid-bg .highlight-box { background: rgba(255,255,255,0.15); border-left-color: #fff; }
-  .size-wide { aspect-ratio: 16/9; }
-  .size-square { aspect-ratio: 1/1; }
-  .size-story { aspect-ratio: 9/16; }
-  .size-ig45 { aspect-ratio: 4/5; }
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: #10b981;
-    color: #fff;
-    padding: 12px 18px;
-    border-radius: 6px;
-    font-size: 14px;
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
-    z-index: 1000;
-  }
-  .toast.show { opacity: 1; }
-  .toast.error { background: #ef4444; }
-  .help {
-    background: #1a1d23;
-    border: 1px solid #2a2e36;
-    border-radius: 10px;
-    padding: 14px;
-    margin-top: 16px;
-    font-size: 13px;
-    color: #9aa0a6;
-    line-height: 1.5;
-  }
-  .help code { background: #0f1115; padding: 2px 6px; border-radius: 3px; color: #e8e8ea; }
+:root{--g:#2563eb;--gt:rgba(37,99,235,.14);--chip:#fff;--warn:#d8a31a;--fs:1;color-scheme:dark;--bg:#0b0b0b;--panel:#161616;--line:#2a2a2a;--ink:#f2f2f2;--mute:#a8a8a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1.top{margin:0 0 4px;font-size:26px}
+.sub{margin:0 0 14px;color:var(--mute);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px;margin-bottom:16px}
+textarea{width:100%;min-height:210px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:10px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.hint{font-size:12.5px;color:var(--mute);margin:6px 0 12px}
+.hint code{background:var(--bg);padding:1px 5px;border-radius:3px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mute);gap:3px}
+select,input[type=text]{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:7px 8px;font:14px inherit;min-width:110px}
+label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px}
+.sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+button.b{background:var(--g);color:var(--chip);border:0;border-radius:3px;padding:8px 14px;font:600 14px inherit;cursor:pointer}
+button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#msg{font-size:13.5px;color:var(--g);min-height:20px;margin:4px 0 12px}
+.item{margin-bottom:18px}
+.pv{width:100%;overflow:hidden}
+.tools{display:flex;gap:8px;margin-top:8px}
+.hdr{background:#000;border-left:10px solid var(--g);padding:18px 20px;border-radius:4px;margin-bottom:16px}
+.hdr h2{margin:0;font-size:clamp(22px,5vw,30px);color:#fff}
+.xw{display:flex;flex-direction:column;overflow:hidden}
+.xw .hdr{padding:10px 14px;margin:0 0 8px;flex:none}
+.xw .hdr h2{font-size:calc(20px*var(--fs))}
+.xw .banner,.xw .card{flex:1;min-height:0;width:100%;overflow:hidden}
+.banner,.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;display:flex;flex-direction:column}
+.card{padding:16px 18px;justify-content:center}
+.card p{margin:0;font-size:calc(17px*var(--fs));line-height:1.7}
+.acc{color:var(--g)}
+.bh{display:flex;gap:12px;align-items:center;background:#000;color:#fff;padding:10px 14px;border-left:10px solid var(--g);border-radius:3px 3px 0 0}
+.when{background:var(--g);color:var(--chip);font-weight:700;font-size:calc(13px*var(--fs));padding:3px 9px;border-radius:2px;white-space:nowrap}
+.bh h2{margin:0;font-size:calc(19px*var(--fs))}
+.proj{border:1px dashed var(--warn)}
+.proj .bh{border-left-color:var(--warn)}
+.proj .when{background:var(--warn);color:#000}
+.proj .d{color:var(--warn)}
+.bb{padding:4px 14px 10px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.ev{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.ev.nd{grid-template-columns:1fr}
+.d{color:var(--g);font-weight:700;font-size:calc(14px*var(--fs))}
+.ev p{margin:0;font-size:calc(15px*var(--fs));line-height:1.4}
+.key{background:var(--gt);border-left:4px solid var(--g);padding:8px 12px;margin:8px 0 2px;border-radius:2px;font-size:calc(14px*var(--fs))}
+.key b{color:var(--g)}
+.ft{margin-top:auto;padding:6px 14px;font-size:calc(12px*var(--fs));color:var(--mute);border-top:1px solid var(--line);text-align:right}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Banner Studio</h1>
-  <p class="sub">Paste text, pick a colour, and the cards rebuild live. Export each card as a PNG, zip, or PowerPoint.</p>
-
-  <div class="grid">
-    <div class="panel">
-      <label for="story">Paste your formatted text</label>
-      <textarea id="story" placeholder="# Title&#10;&#10;## Date | Card title&#10;Date | Event text with **highlights**&#10;&#10;> Box title&#10;> Point 1&#10;> Point 2"></textarea>
-
-      <label for="size">Size</label>
-      <select id="size">
-        <option value="wide">Wide 16:9 (default)</option>
-        <option value="square">Square 1:1</option>
-        <option value="story">Story 9:16</option>
-        <option value="ig45">Instagram 4:5</option>
-      </select>
-
-      <label for="quality">Quality</label>
-      <select id="quality">
-        <option value="2">2x</option>
-        <option value="3" selected>3x</option>
-      </select>
-
-      <label for="accent">Accent colour (name or hex)</label>
-      <input type="text" id="accent" value="#2563eb" placeholder="#2563eb or blue">
-      <div class="swatches" id="swatches"></div>
-
-      <label for="footer">Footer (source or handle)</label>
-      <input type="text" id="footer" placeholder="@yourhandle">
-
-      <label for="textscale">Text size</label>
-      <input type="range" id="textscale" min="60" max="140" value="100" style="width:100%">
-
-      <div class="checks">
-        <label><input type="checkbox" id="solidbg"> Solid background</label>
-        <label><input type="checkbox" id="titlefirst"> Title on first PNG</label>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn" id="saveall">Save all (zip)</button>
-        <button class="btn secondary" id="savepptx">Save PowerPoint</button>
-      </div>
-      <div class="btn-row">
-        <button class="btn secondary" id="copyall">Copy all</button>
-        <button class="btn secondary" id="shareall">Share</button>
-      </div>
-    </div>
-
-    <div>
-      <div class="cards-area" id="cards"></div>
-      <div class="help">
-        <strong>Format guide:</strong><br>
-        <code># Title</code> makes the heading. A blank line starts a new card. For a timeline card, start with <code>## Dates | Title</code> (add <code>| projected</code> for a dashed card), then lines like <code>Nov 11 | what happened</code>. Lines starting <code>&gt;</code> make a highlight box. Without <code>##</code>, the block is a plain card; wrap words in <code>**stars**</code> to colour them.<br><br>
-        <strong>Exports:</strong> Wide 3x = 1920×1080. Square 3x = 1080×1080. Story 3x = 1080×1920. Instagram 4:5 3x = 1080×1350.
-      </div>
-    </div>
-  </div>
+<h1 class="top">Banner Studio</h1>
+<p class="sub">Paste text, pick a colour, and the cards rebuild live. Export each card as a PNG, zip, or PowerPoint.</p>
+<div class="panel">
+<textarea id="src" spellcheck="false" aria-label="Formatted text"></textarea>
+<p class="hint"><code># Title</code> makes the heading. A blank line starts a new card. For a timeline card, start with <code>## Dates | Title</code> (add <code>| projected</code> for a dashed card), then lines like <code>Nov 11 | what happened</code>. Lines starting <code>&gt;</code> make a highlight box. Without <code>##</code>, the block is a plain card; wrap words in <code>**stars**</code> to colour them.</p>
+<div class="row">
+<label>Size<select id="size"><option value="wd">Wide 16:9 (default)</option><option value="sq">Square 1:1</option><option value="st">Story 9:16</option><option value="ig">Instagram 4:5</option></select></label>
+<label>Quality<select id="q"><option value="2">2x</option><option value="3" selected>3x</option></select></label>
+<label>Footer (source or handle)<input type="text" id="ft" placeholder="optional"></label>
 </div>
-
-<div class="toast" id="toast"></div>
-
+<div class="row">
+<label>Accent colour (name or hex)<input type="text" id="cn" value="#2563eb"></label>
+<div class="sw" id="sw" aria-label="Quick colours"></div>
+</div>
+<div class="row">
+<label>Text size <span id="fsv">100%</span><input type="range" id="fs" min="60" max="140" step="5" value="100"></label>
+<label class="chk"><input type="checkbox" id="solid"> Solid background</label>
+<label class="chk"><input type="checkbox" id="hdr"> Title on first PNG</label>
+</div>
+<div class="row"><button class="b" id="all">Save all (zip)</button><button class="b alt" id="ppt">Save PowerPoint</button><button class="b alt" id="shr">Share all</button></div>
+<p class="hint">Exports: Wide 3x = 1920×1080, Square 3x = 1080×1080, Story 3x = 1080×1920, Instagram 4:5 3x = 1080×1350. Text shrinks automatically so every card keeps its exact size.</p>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="page-title"></div>
+<div id="out"></div>
+</div>
 <script src="lib/html2canvas.min.js"></script>
 <script src="lib/jszip.min.js"></script>
 <script src="lib/pptxgenjs.min.js"></script>
 <script>
-(function() {
-  'use strict';
-
-  const SIZE_MAP = {
-    wide:   { base: [640, 360], ratio: '16/9',  css: 'size-wide' },
-    square: { base: [360, 360], ratio: '1/1',   css: 'size-square' },
-    story:  { base: [360, 640], ratio: '9/16',  css: 'size-story' },
-    ig45:   { base: [360, 450], ratio: '4/5',   css: 'size-ig45' }
-  };
-
-  const SWATCHES = ['#2563eb', '#dc2626', '#16a34a', '#ea580c', '#9333ea', '#0891b2', '#000000'];
-
-  const $ = id => document.getElementById(id);
-  const storyEl = $('story');
-  const sizeEl = $('size');
-  const qualityEl = $('quality');
-  const accentEl = $('accent');
-  const footerEl = $('footer');
-  const textscaleEl = $('textscale');
-  const solidbgEl = $('solidbg');
-  const titlefirstEl = $('titlefirst');
-  const cardsEl = $('cards');
-  const toastEl = $('toast');
-
-  let cards = [];
-  let docTitle = 'Banner';
-
-  // --- Swatches ---
-  const swatchesEl = $('swatches');
-  SWATCHES.forEach(c => {
-    const d = document.createElement('div');
-    d.className = 'swatch';
-    d.style.background = c;
-    d.dataset.color = c;
-    d.addEventListener('click', () => {
-      accentEl.value = c;
-      render();
-    });
-    swatchesEl.appendChild(d);
-  });
-
-  function updateSwatchActive() {
-    const val = accentEl.value.trim().toLowerCase();
-    swatchesEl.querySelectorAll('.swatch').forEach(s => {
-      s.classList.toggle('active', s.dataset.color.toLowerCase() === val);
-    });
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const PRE={wd:{w:640,h:360},sq:{w:360,h:360},st:{w:360,h:640},ig:{w:360,h:450}};
+const COLS=['#2563eb','#76b900','#dc2626','#f59e0b','#7c3aed','#0d9488','#ec4899'];
+const SAMPLE="# Sample Story\n\n## Sep 2020 | Last meeting at the Bridge\nSep 2020 | **Sadio Mane** scored twice as **Liverpool** won 2-0 at **Stamford Bridge**.\nOct 2026 | The sides drew 1-1 in the **EFL Cup** at **Anfield**.\n> Key moment\n> **Liverpool** won on penalties\n\n## Dec 2026 | Next clash | projected\nDec 2026 | **Liverpool** host **Chelsea** at **Anfield**. Status: not yet played.\n\nA plain card keeps your lines as written.\nWords in **stars** take the accent colour.";
+let title='',cards=[],rescued=false;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=t=>(t||'').replace(/\*\*/g,'');
+const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="acc">$1</span>');
+const say=t=>{$('#msg').textContent=t};
+const stage=document.createElement('div');stage.style.cssText='position:fixed;left:-99999px;top:0';document.body.appendChild(stage);
+function toHex(v){const t=document.createElement('span');t.style.color=v;if(!t.style.color)return null;document.body.appendChild(t);const m=getComputedStyle(t).color.match(/\d+/g);t.remove();return '#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('')}
+function setAccent(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,s=document.documentElement.style;s.setProperty('--g',h);s.setProperty('--gt',`rgba(${r},${g},${b},.14)`);s.setProperty('--chip',(r*299+g*587+b*114)/1000>140?'#000':'#fff')}
+function parse(text){
+ const out=[];let t='',cur=null;rescued=false;
+ const flush=()=>{if(cur){out.push(cur);cur=null}};
+ for(const raw of text.replace(/\r/g,'').split('\n')){
+  const l=raw.trim();
+  if(!l){flush();continue}
+  if(/^#\s/.test(l)){t=strip(l.slice(2)).trim();flush();continue}
+  if(l.startsWith('##')){flush();const [when,ttl,flag]=strip(l.replace(/^##\s*/,'')).split('|').map(x=>x.trim());cur={t:'tl',when:when||'',ttl:ttl||'',proj:/proj/i.test(flag||''),ev:[],key:[]};continue}
+  if(l.startsWith('>')){if(!cur)cur={t:'pl',lines:[],key:[]};cur.key.push(l.slice(1).trim());continue}
+  if(!cur)cur={t:'pl',lines:[],key:[]};
+  if(cur.t==='tl'){const i=l.indexOf('|');cur.ev.push(i<0?{d:'',x:l}:{d:strip(l.slice(0,i)).trim(),x:l.slice(i+1).trim()})}
+  else cur.lines.push(l);
+ }
+ flush();
+ for(const c of out){
+  if(c.t==='pl'&&c.lines.length>=3&&c.lines.every(x=>x.includes('|'))){
+   const h=strip(c.lines[0]).split('|').map(x=>x.trim());
+   c.t='tl';c.when=h[0];c.ttl=h[1]||'';c.proj=/proj/i.test(h[2]||'');
+   c.ev=c.lines.slice(1).map(x=>{const i=x.indexOf('|');return{d:strip(x.slice(0,i)).trim(),x:x.slice(i+1).trim()}});rescued=true;
   }
-
-  // --- Toast ---
-  function toast(msg, isError) {
-    toastEl.textContent = msg;
-    toastEl.classList.toggle('error', !!isError);
-    toastEl.classList.add('show');
-    setTimeout(() => toastEl.classList.remove('show'), 2200);
-  }
-
-  // --- Parse ---
-  function parse(text) {
-    const lines = text.split(/\r?\n/);
-    const result = [];
-    let current = null;
-    let title = '';
-
-    function flush() {
-      if (current) result.push(current);
-      current = null;
-    }
-
-    for (let i = 0; i < lines.length; i++) {
-      const raw = lines[i];
-      const line = raw.trim();
-
-      if (line.startsWith('# ') && !line.startsWith('## ')) {
-        title = line.slice(2).trim();
-        flush();
-        continue;
-      }
-
-      if (line === '') {
-        flush();
-        continue;
-      }
-
-      if (line.startsWith('## ')) {
-        flush();
-        const headerBody = line.slice(3).trim();
-        const pipeIdx = headerBody.indexOf('|');
-        let datePart = '', cardTitle = '', projected = false;
-        if (pipeIdx >= 0) {
-          datePart = headerBody.slice(0, pipeIdx).trim();
-          let rest = headerBody.slice(pipeIdx + 1).trim();
-          if (rest.toLowerCase().endsWith('| projected')) {
-            projected = true;
-            rest = rest.slice(0, -11).trim();
-          } else if (rest.toLowerCase() === 'projected') {
-            projected = true;
-            rest = '';
-          }
-          cardTitle = rest;
-        } else {
-          cardTitle = headerBody;
-        }
-        current = { type: 'timeline', datePart, cardTitle, projected, events: [], box: null };
-        continue;
-      }
-
-      if (line.startsWith('>')) {
-        const content = line.slice(1).trim();
-        if (!current) {
-          current = { type: 'plain', lines: [], box: null };
-        }
-        if (!current.box) {
-          current.box = { title: content, points: [] };
-        } else {
-          current.box.points.push(content);
-        }
-        continue;
-      }
-
-      if (!current) {
-        current = { type: 'plain', lines: [], box: null };
-      }
-
-      if (current.type === 'timeline') {
-        const pipeIdx = line.indexOf('|');
-        if (pipeIdx >= 0) {
-          const date = line.slice(0, pipeIdx).trim();
-          const event = line.slice(pipeIdx + 1).trim();
-          current.events.push({ date, event });
-        } else {
-          current.events.push({ date: '', event: line });
-        }
-      } else {
-        current.lines.push(line);
-      }
-    }
-    flush();
-
-    return { title, cards: result };
-  }
-
-  // --- Render highlight stars ---
-  function renderStars(text) {
-    return text.replace(/\*\*([^*]+)\*\*/g, '<span class="hl">$1</span>');
-  }
-
-  // --- Auto-fit: compute font scale ---
-  function autoFit(cardEl, baseWidth, baseHeight) {
-    const inner = cardEl.querySelector('.card-inner');
-    if (!inner) return;
-
-    // Reset scale
-    inner.style.transform = '';
-    inner.style.fontSize = '';
-
-    const innerW = inner.scrollWidth;
-    const innerH = inner.scrollHeight;
-
-    const scaleX = baseWidth / innerW;
-    const scaleY = baseHeight / innerH;
-    let scale = Math.min(scaleX, scaleY, 1);
-
-    // Apply text scale slider
-    const userScale = parseInt(textscaleEl.value, 10) / 100;
-    scale = scale * userScale;
-
-    inner.style.transform = `scale(${scale})`;
-    inner.style.transformOrigin = 'top left';
-    inner.style.width = (100 / scale) + '%';
-    inner.style.height = (100 / scale) + '%';
-  }
-
-  // --- Render cards ---
-  function render() {
-    const parsed = parse(storyEl.value);
-    docTitle = parsed.title || 'Banner';
-    cards = parsed.cards;
-
-    const sizeKey = sizeEl.value;
-    const sizeConf = SIZE_MAP[sizeKey];
-    const accent = accentEl.value.trim() || '#2563eb';
-    const footer = footerEl.value.trim();
-    const solid = solidbgEl.checked;
-
-    cardsEl.innerHTML = '';
-
-    cards.forEach((card, idx) => {
-      const el = document.createElement('div');
-      el.className = 'card ' + sizeConf.css;
-      if (card.type === 'timeline' && card.projected) el.classList.add('dashed');
-      if (solid) el.classList.add('solid-bg');
-      el.style.setProperty('--accent', accent);
-      el.dataset.idx = idx;
-
-      let html = '<div class="card-inner">';
-
-      if (idx === 0 && titlefirstEl.checked && parsed.title) {
-        html += `<h2>${escapeHtml(parsed.title)}</h2>`;
-      }
-
-      if (card.type === 'timeline') {
-        if (card.cardTitle) {
-          html += `<h2>${escapeHtml(card.cardTitle)}</h2>`;
-        }
-        card.events.forEach(ev => {
-          html += '<div class="event">';
-          if (ev.date) html += `<span class="date-line">${escapeHtml(ev.date)}</span> `;
-          html += renderStars(escapeHtml(ev.event));
-          html += '</div>';
-        });
-      } else {
-        card.lines.forEach(l => {
-          html += `<div class="event">${renderStars(escapeHtml(l))}</div>`;
-        });
-      }
-
-      if (card.box) {
-        html += '<div class="highlight-box">';
-        if (card.box.title) html += `<div class="box-title">${escapeHtml(card.box.title)}</div>`;
-        card.box.points.forEach(p => {
-          html += `<div class="box-point">${escapeHtml(p)}</div>`;
-        });
-        html += '</div>';
-      }
-
-      if (footer) {
-        html += `<div style="margin-top:auto;padding-top:12px;font-size:11px;opacity:0.7;">${escapeHtml(footer)}</div>`;
-      }
-
-      html += '</div>';
-      el.innerHTML = html;
-      cardsEl.appendChild(el);
-
-      // Auto-fit after append
-      requestAnimationFrame(() => autoFit(el, sizeConf.base[0], sizeConf.base[1]));
-    });
-
-    updateSwatchActive();
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-
-  // --- Export single card as canvas ---
-  async function cardToCanvas(cardEl) {
-    const sizeKey = sizeEl.value;
-    const sizeConf = SIZE_MAP[sizeKey];
-    const scale = parseInt(qualityEl.value, 10);
-
-    // Reset transform for clean capture
-    const inner = cardEl.querySelector('.card-inner');
-    const origTransform = inner.style.transform;
-    const origWidth = inner.style.width;
-    const origHeight = inner.style.height;
-    inner.style.transform = '';
-    inner.style.width = '';
-    inner.style.height = '';
-
-    // Force exact pixel size
-    const targetW = sizeConf.base[0] * scale;
-    const targetH = sizeConf.base[1] * scale;
-
-    cardEl.style.width = sizeConf.base[0] + 'px';
-    cardEl.style.height = sizeConf.base[1] + 'px';
-
-    try {
-      const canvas = await html2canvas(cardEl, {
-        scale: scale,
-        useCORS: true,
-        backgroundColor: null,
-        width: sizeConf.base[0],
-        height: sizeConf.base[1]
-      });
-
-      // Ensure exact output size
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        const final = document.createElement('canvas');
-        final.width = targetW;
-        final.height = targetH;
-        const ctx = final.getContext('2d');
-        ctx.drawImage(canvas, 0, 0, targetW, targetH);
-        return final;
-      }
-      return canvas;
-    } finally {
-      inner.style.transform = origTransform;
-      inner.style.width = origWidth;
-      inner.style.height = origHeight;
-      cardEl.style.width = '';
-      cardEl.style.height = '';
-    }
-  }
-
-  function canvasToBlob(canvas) {
-    return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-  }
-
-  function downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  // --- Save all as zip ---
-  $('saveall').addEventListener('click', async () => {
-    if (cards.length === 0) { toast('No cards to export', true); return; }
-    toast('Exporting...');
-    try {
-      const zip = new JSZip();
-      const cardEls = cardsEl.querySelectorAll('.card');
-      for (let i = 0; i < cardEls.length; i++) {
-        const canvas = await cardToCanvas(cardEls[i]);
-        const blob = await canvasToBlob(canvas);
-        const name = `card-${String(i + 1).padStart(2, '0')}.png`;
-        zip.file(name, blob);
-      }
-      const zipBlob = await zip.generateAsync({ type: 'blob' });
-      downloadBlob(zipBlob, `${docTitle.replace(/[^a-z0-9]/gi, '_')}_cards.zip`);
-      toast('Zip saved');
-    } catch (e) {
-      console.error(e);
-      toast('Export failed: ' + e.message, true);
-    }
-  });
-
-  // --- Save PowerPoint ---
-  $('savepptx').addEventListener('click', async () => {
-    if (cards.length === 0) { toast('No cards to export', true); return; }
-    toast('Building PowerPoint...');
-    try {
-      const pptx = new PptxGenJS();
-      pptx.layout = 'LAYOUT_WIDE'; // 13.33 x 7.5 inches (16:9)
-      const cardEls = cardsEl.querySelectorAll('.card');
-
-      for (let i = 0; i < cardEls.length; i++) {
-        const canvas = await cardToCanvas(cardEls[i]);
-        const dataUrl = canvas.toDataURL('image/png');
-        const slide = pptx.addSlide();
-        slide.addImage({
-          data: dataUrl,
-          x: 0, y: 0,
-          w: '100%', h: '100%'
-        });
-      }
-
-      await pptx.writeFile({ fileName: `${docTitle.replace(/[^a-z0-9]/gi, '_')}.pptx` });
-      toast('PowerPoint saved');
-    } catch (e) {
-      console.error(e);
-      toast('PowerPoint failed: ' + e.message, true);
-    }
-  });
-
-  // --- Copy all ---
-  $('copyall').addEventListener('click', async () => {
-    if (cards.length === 0) { toast('No cards to copy', true); return; }
-    toast('Copying...');
-    try {
-      const cardEls = cardsEl.querySelectorAll('.card');
-      const firstCanvas = await cardToCanvas(cardEls[0]);
-      firstCanvas.toBlob(async (blob) => {
-        try {
-          if (navigator.clipboard && window.ClipboardItem) {
-            await navigator.clipboard.write([
-              new ClipboardItem({ 'image/png': blob })
-            ]);
-            toast('Copied first card');
-          } else {
-            toast('Clipboard not supported in this browser', true);
-          }
-        } catch (e) {
-          console.error(e);
-          toast('Copy failed: ' + e.message, true);
-        }
-      }, 'image/png');
-    } catch (e) {
-      console.error(e);
-      toast('Copy failed: ' + e.message, true);
-    }
-  });
-
-  // --- Share ---
-  $('shareall').addEventListener('click', async () => {
-    if (cards.length === 0) { toast('No cards to share', true); return; }
-    if (!navigator.share) {
-      toast('Share not supported, downloading instead', true);
-      $('saveall').click();
-      return;
-    }
-    toast('Preparing share...');
-    try {
-      const cardEls = cardsEl.querySelectorAll('.card');
-      const files = [];
-      for (let i = 0; i < cardEls.length; i++) {
-        const canvas = await cardToCanvas(cardEls[i]);
-        const blob = await canvasToBlob(canvas);
-        files.push(new File([blob], `card-${i + 1}.png`, { type: 'image/png' }));
-      }
-      await navigator.share({
-        title: docTitle,
-        files: files
-      });
-      toast('Shared');
-    } catch (e) {
-      if (e.name !== 'AbortError') {
-        console.error(e);
-        toast('Share failed, downloading instead', true);
-        $('saveall').click();
-      }
-    }
-  });
-
-  // --- Live updates ---
-  [storyEl, sizeEl, qualityEl, accentEl, footerEl, textscaleEl, solidbgEl, titlefirstEl].forEach(el => {
-    el.addEventListener('input', render);
-    el.addEventListener('change', render);
-  });
-
-  // --- Initial render ---
-  storyEl.value = `# Sample Story
-
-## Sep 2020 | Last meeting at the Bridge
-Sep 2020 | **Sadio Mane** scored twice as **Liverpool** won 2-0 at **Stamford Bridge**.
-Oct 2026 | The sides drew 1-1 in the **EFL Cup** at **Anfield**.
-
-## Nov 2026 | Next clash
-Nov 2026 | **Liverpool** host **Chelsea** at **Anfield** in the Premier League.
-Dec 2026 | The return fixture at **Stamford Bridge** is scheduled for Boxing Day.`;
-  render();
+ }
+ return{title:t,cards:out};
+}
+function cardHTML(c,foot){
+ const kb=c.key.length?`<div class="key"><b>${esc(strip(c.key[0]))}</b>${c.key.length>1?'<ul style="margin:6px 0 0;padding-left:18px">'+c.key.slice(1).map(k=>`<li>${fmt(k)}</li>`).join('')+'</ul>':''}</div>`:'';
+ if(c.t==='tl'){
+  const evs=c.ev.map(e=>e.d?`<div class="ev"><span class="d">${esc(e.d)}</span><p>${fmt(e.x)}</p></div>`:`<div class="ev nd"><p>${fmt(e.x)}</p></div>`).join('');
+  return `<section class="banner${c.proj?' proj':''}"><div class="bh"><span class="when">${esc(c.when)}</span><h2>${esc(c.ttl)}</h2></div><div class="bb">${evs}${kb}</div>${foot}</section>`;
+ }
+ return `<div class="card"><p>${c.lines.map(fmt).join('<br>')}</p>${kb}${foot}</div>`;
+}
+function makeNode(i){
+ const P=PRE[$('#size').value],solid=$('#solid').checked,ft=$('#ft').value.trim();
+ const w=document.createElement('div');w.className='xw';
+ w.style.cssText=`width:${P.w}px;height:${P.h}px;`+(solid?'background:var(--bg)':'');
+ let h='';
+ if(i===0&&$('#hdr').checked&&title)h=`<div class="hdr"${solid?' style="border-radius:0"':''}><h2>${esc(title)}</h2></div>`;
+ w.innerHTML=h+cardHTML(cards[i],ft?`<div class="ft">${esc(ft)}</div>`:'');
+ if(solid){const c=w.lastElementChild;c.style.borderRadius='0';c.style.border='0'}
+ return w;
+}
+function fit(w){
+ const c=w.lastElementChild;let s=+$('#fs').value/100;w.style.setProperty('--fs',s);
+ while(s>0.4&&(c.scrollHeight>c.clientHeight+1||w.scrollHeight>w.clientHeight+1)){s=Math.round((s-0.03)*100)/100;w.style.setProperty('--fs',s)}
+}
+function layout(){
+ const P=PRE[$('#size').value];
+ document.querySelectorAll('.pv').forEach(pv=>{const n=pv.firstElementChild,k=Math.min(1,pv.clientWidth/P.w);n.style.transform=`scale(${k})`;n.style.transformOrigin='top left';pv.style.height=(P.h*k)+'px'});
+}
+function render(){
+ const r=parse($('#src').value);title=r.title;cards=r.cards;
+ $('#page-title').innerHTML=title?`<div class="hdr"><h2>${esc(title)}</h2></div>`:'';
+ const out=$('#out');out.innerHTML='';
+ cards.forEach((c,i)=>{
+  const item=document.createElement('div');item.className='item';
+  const pv=document.createElement('div');pv.className='pv';
+  const n=makeNode(i);stage.appendChild(n);fit(n);pv.appendChild(n);
+  item.appendChild(pv);
+  item.insertAdjacentHTML('beforeend','<div class="tools"><button class="b" data-a="s">Save PNG</button><button class="b alt" data-a="c">Copy / share</button></div>');
+  out.appendChild(item);
+ });
+ layout();
+ if(rescued)say('Some blocks had no "##" header, so the first line of each was used as the card header.');
+}
+async function snap(i){
+ const solid=$('#solid').checked,n=makeNode(i);stage.appendChild(n);fit(n);
+ try{const cv=await html2canvas(n,{scale:+$('#q').value,backgroundColor:solid?getComputedStyle(document.body).backgroundColor:null,logging:false,useCORS:true});
+  return await new Promise(r=>cv.toBlob(r,'image/png'))}finally{n.remove()}
+}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+const slug=()=>(title||'banner').replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'')||'banner';
+const nm=i=>`card-${String(i+1).padStart(2,'0')}.png`;
+async function save(i){say('Preparing…');try{download(await snap(i),nm(i));say(`Saved card ${i+1}.`)}catch(e){say('Couldn’t save: '+e.message)}}
+async function copy(i){
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':snap(i)})]);say(`Copied card ${i+1}.`);return}catch(e){}
+ try{const f=new File([await snap(i)],nm(i),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});say(`Shared card ${i+1}.`);return}}catch(e){if(e&&e.name==='AbortError'){say('Cancelled.');return}}
+ say('Copy and share aren’t available here, so the PNG was saved instead.');await save(i);
+}
+async function allBlobs(){const b=[];for(let i=0;i<cards.length;i++){say(`Rendering ${i+1} of ${cards.length}…`);b.push(await snap(i))}return b}
+async function saveAll(){if(!cards.length)return say('Nothing to export yet.');try{const z=new JSZip(),bl=await allBlobs();bl.forEach((b,i)=>z.file(nm(i),b));download(await z.generateAsync({type:'blob'}),slug()+'_cards.zip');say('Saved zip of '+cards.length+' cards.')}catch(e){say('Export failed: '+e.message)}}
+async function savePpt(){
+ if(!cards.length)return say('Nothing to export yet.');
+ try{
+  const P=PRE[$('#size').value],r=P.w/P.h,W=r>=1?13.333:13.333*r,H=r>=1?13.333/r:13.333;
+  const p=new PptxGenJS();p.defineLayout({name:'CARD',width:W,height:H});p.layout='CARD';
+  for(let i=0;i<cards.length;i++){say(`Building slide ${i+1} of ${cards.length}…`);const b=await snap(i);const d=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)});p.addSlide().addImage({data:d,x:0,y:0,w:W,h:H})}
+  await p.writeFile({fileName:slug()+'.pptx'});say('Saved PowerPoint.');
+ }catch(e){say('PowerPoint failed: '+e.message)}
+}
+async function shareAll(){
+ if(!cards.length)return say('Nothing to share yet.');
+ try{const files=(await allBlobs()).map((b,i)=>new File([b],nm(i),{type:'image/png'}));
+  if(navigator.canShare&&navigator.canShare({files})){await navigator.share({title:title||'Banner',files});say('Shared.')}else{say('Sharing isn’t available here, saving a zip instead.');await saveAll()}}
+ catch(e){if(e&&e.name==='AbortError')say('Cancelled.');else{say('Share failed, saving a zip instead.');await saveAll()}}
+}
+$('#out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...document.querySelectorAll('#out .item')].indexOf(b.closest('.item'));b.dataset.a==='s'?save(i):copy(i)});
+$('#all').onclick=saveAll;$('#ppt').onclick=savePpt;$('#shr').onclick=shareAll;
+['src','size','q','ft','solid','hdr'].forEach(id=>{$('#'+id).addEventListener('input',render);$('#'+id).addEventListener('change',render)});
+$('#fs').addEventListener('input',e=>{$('#fsv').textContent=e.target.value+'%';render()});
+$('#cn').addEventListener('input',e=>{const h=toHex(e.target.value.trim());if(h){setAccent(h);render()}});
+const sw=$('#sw');COLS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.title=c;b.setAttribute('aria-label','Accent '+c);b.onclick=()=>{$('#cn').value=c;setAccent(c);render()};sw.appendChild(b)});
+window.addEventListener('resize',layout);
+$('#src').value=SAMPLE;setAccent('#2563eb');render();
 })();
 </script>
 </body>
