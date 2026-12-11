@@ -75,9 +75,10 @@ button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line
 <label>Text size <span id="fsv">100%</span><input type="range" id="fs" min="60" max="140" step="5" value="100"></label>
 <label class="chk"><input type="checkbox" id="solid"> Solid background</label>
 <label class="chk"><input type="checkbox" id="hdr"> Title on first PNG</label>
+<label>Slide theme<select id="theme"><option value="dark">Dark (matches cards)</option><option value="light">Light</option></select></label>
 </div>
-<div class="row"><button class="b" id="all">Save all (zip)</button><button class="b alt" id="ppt">Save PowerPoint</button><button class="b alt" id="shr">Share all</button></div>
-<p class="hint">Exports: Wide 3x = 1920×1080, Square 3x = 1080×1080, Story 3x = 1080×1920, Instagram 4:5 3x = 1080×1350. Text shrinks automatically so every card keeps its exact size.</p>
+<div class="row"><button class="b" id="all">Save all (zip)</button><button class="b" id="ppte">PowerPoint (editable)</button><button class="b alt" id="ppt">PowerPoint (images)</button><button class="b alt" id="shr">Share all</button></div>
+<p class="hint">Exports: Wide 3x = 1920×1080, Square 3x = 1080×1080, Story 3x = 1080×1920, Instagram 4:5 3x = 1080×1350. Text shrinks automatically so every card keeps its exact size. The editable PowerPoint is always 16:9, with real text boxes and shapes you can edit.</p>
 </div>
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="page-title"></div>
@@ -108,9 +109,10 @@ function parse(text){
   const l=raw.trim();
   if(!l){flush();continue}
   if(/^#\s/.test(l)){t=strip(l.slice(2)).trim();flush();continue}
-  if(l.startsWith('##')){flush();const [when,ttl,flag]=strip(l.replace(/^##\s*/,'')).split('|').map(x=>x.trim());cur={t:'tl',when:when||'',ttl:ttl||'',proj:/proj/i.test(flag||''),ev:[],key:[]};continue}
-  if(l.startsWith('>')){if(!cur)cur={t:'pl',lines:[],key:[]};cur.key.push(l.slice(1).trim());continue}
-  if(!cur)cur={t:'pl',lines:[],key:[]};
+  if(l.startsWith('##')){flush();const [when,ttl,flag]=strip(l.replace(/^##\s*/,'')).split('|').map(x=>x.trim());cur={t:'tl',when:when||'',ttl:ttl||'',proj:/proj/i.test(flag||''),ev:[],key:[],raw:[l]};continue}
+  if(l.startsWith('>')){if(!cur)cur={t:'pl',lines:[],key:[],raw:[]};cur.raw.push(l);cur.key.push(l.slice(1).trim());continue}
+  if(!cur)cur={t:'pl',lines:[],key:[],raw:[]};
+  cur.raw.push(l);
   if(cur.t==='tl'){const i=l.indexOf('|');cur.ev.push(i<0?{d:'',x:l}:{d:strip(l.slice(0,i)).trim(),x:l.slice(i+1).trim()})}
   else cur.lines.push(l);
  }
@@ -190,6 +192,72 @@ async function savePpt(){
   await p.writeFile({fileName:slug()+'.pptx'});say('Saved PowerPoint.');
  }catch(e){say('PowerPoint failed: '+e.message)}
 }
+
+function runs(t,acc,col,bold){const out=[];let on=false;for(const p of t.split('**')){if(p)out.push({text:p,options:{color:on?acc:col,bold:!!bold}});on=!on}return out.length?out:[{text:' ',options:{color:col}}]}
+const PAL=()=>$('#theme').value==='light'?{bg:'FFFFFF',panel:'F4F4F4',line:'D6D6D6',ink:'111111',mute:'555555'}:{bg:'0B0B0B',panel:'161616',line:'2A2A2A',ink:'F2F2F2',mute:'A8A8A8'};
+const onAcc=a=>{const n=parseInt(a,16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>140?'000000':'FFFFFF'};
+const FONT='Calibri';
+function addSlideFor(p,c,t,A,ft,SW){
+ const s=p.addSlide();s.background={color:t.bg};
+ const proj=c.t==='tl'&&c.proj,AC=proj?'D8A31A':A,AT=proj&&t.bg==='FFFFFF'?'9A6700':AC,R=p.ShapeType.rect;
+ s.addShape(R,{x:.5,y:.5,w:SW,h:6.5,fill:{color:t.panel},line:{color:proj?'D8A31A':t.line,width:proj?1.5:1,dashType:proj?'dash':'solid'}});
+ let top=.75;
+ if(c.t==='tl'){
+  s.addShape(R,{x:.5,y:.5,w:SW,h:.95,fill:{color:'000000'},line:{color:'000000',width:0}});
+  s.addShape(R,{x:.5,y:.5,w:.14,h:.95,fill:{color:AC},line:{color:AC,width:0}});
+  const cw=Math.min(3.6,(c.when||'').length*.105+.55);
+  if(c.when)s.addText(c.when,{shape:p.ShapeType.roundRect,rectRadius:.1,x:.9,y:.72,w:cw,h:.5,fill:{color:AC},color:proj?'000000':onAcc(A),fontFace:FONT,fontSize:14,bold:true,align:'center',valign:'middle',margin:0});
+  const tx=.9+(c.when?cw+.25:0);
+  s.addText(c.ttl||'',{x:tx,y:.5,w:.5+SW-tx-.2,h:.95,fontFace:FONT,fontSize:26,bold:true,color:'FFFFFF',valign:'middle',margin:0,fit:'shrink'});
+  top=1.65;
+ }
+ const bottom=ft?6.45:6.8,areaH=bottom-top;
+ if(ft)s.addText(ft,{x:.8,y:6.55,w:SW-.6,h:.35,fontFace:FONT,fontSize:11,color:t.mute,align:'right',valign:'middle',margin:0});
+ const kn=c.key.length?Math.min(c.key.length,4):0;
+ const boxH=pt=>kn?(kn*(pt-2)*1.5/72+.35):0;
+ const drawKey=(y,pt)=>{if(!kn)return;const h=boxH(pt);
+  s.addShape(R,{x:.8,y,w:SW-.6,h,fill:{color:AC,transparency:86},line:{color:AC,width:0}});
+  s.addShape(R,{x:.8,y,w:.07,h,fill:{color:AC},line:{color:AC,width:0}});
+  const arr=[{text:strip(c.key[0]),options:{bold:true,color:AT,breakLine:kn>1}}];
+  c.key.slice(1,4).forEach((k,i,a)=>[{text:'•  ',options:{color:AT}}].concat(runs(k,AT,t.ink)).forEach((r,j,rr)=>{const o=Object.assign({},r.options);if(j===rr.length-1&&i<a.length-1)o.breakLine=true;arr.push({text:r.text,options:o})}));
+  s.addText(arr,{x:1.05,y,w:SW-1.1,h,fontFace:FONT,fontSize:pt-2,color:t.ink,valign:'middle',margin:0,fit:'shrink'})};
+ if(c.t==='tl'){
+  const W=SW-3.2;let pt=24,rows,total;
+  for(;pt>=12;pt--){const cpl=Math.max(10,Math.floor(W*72/(pt*.52))),dcpl=Math.max(6,Math.floor(2*72/((pt-2)*.55)));
+   rows=c.ev.map(e=>{const l1=Math.max(1,Math.ceil(strip(e.x).length/cpl)),l2=Math.ceil((e.d||'').length/dcpl)||1;return{e,h:Math.max(l1,l2)*pt*1.22/72+.3}});
+   total=rows.reduce((a,r)=>a+r.h,0)+(kn?boxH(pt)+.2:0);if(total<=areaH)break}
+  let y=top+Math.max(0,(areaH-total)/2);
+  rows.forEach((r,i)=>{
+   if(r.e.d)s.addText(r.e.d,{x:.8,y,w:2,h:r.h-.1,fontFace:FONT,fontSize:pt-2,bold:true,color:AT,valign:'top',margin:0,fit:'shrink'});
+   s.addText(runs(r.e.x,AT,t.ink),{x:r.e.d?3:.8,y,w:r.e.d?W:SW-.6,h:r.h-.1,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,fit:'shrink'});
+   y+=r.h;if(i<rows.length-1)s.addShape(p.ShapeType.line,{x:.8,y:y-.1,w:SW-.6,h:0,line:{color:t.line,width:.75}});
+  });
+  drawKey(y+.05,pt);
+ }else{
+  const W=SW-1.6;let pt=28,total;
+  for(;pt>=14;pt--){const cpl=Math.max(10,Math.floor(W*72/(pt*.52)));total=c.lines.reduce((a,l)=>a+Math.ceil(strip(l).length/cpl)*pt*1.3/72+.15,0)+(kn?boxH(pt)+.2:0);if(total<=areaH)break}
+  const arr=[];c.lines.forEach((l,i)=>runs(l,AT,t.ink).forEach((r,j,rr)=>{const o=Object.assign({},r.options);if(j===rr.length-1&&i<c.lines.length-1)o.breakLine=true;arr.push({text:r.text,options:o})}));
+  const th=total-(kn?boxH(pt)+.2:0),y0=top+Math.max(0,(areaH-total)/2);
+  s.addText(arr,{x:.9,y:y0,w:W,h:th,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,paraSpaceAfter:8,fit:'shrink'});
+  drawKey(y0+th+.2,pt);
+ }
+ s.addNotes((c.raw||[]).join('\n'));
+}
+async function saveEditable(){
+ if(!cards.length)return say('Nothing to export yet.');
+ try{
+  const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title=title||'Banner';
+  const t=PAL(),A=(toHex($('#cn').value.trim())||'#2563eb').slice(1).toUpperCase(),ft=$('#ft').value.trim(),SW=12.333,R=p.ShapeType.rect;
+  if(title){const s=p.addSlide();s.background={color:t.bg};
+   s.addShape(R,{x:.5,y:2.7,w:SW,h:2.1,fill:{color:'000000'},line:{color:'000000',width:0}});
+   s.addShape(R,{x:.5,y:2.7,w:.2,h:2.1,fill:{color:A},line:{color:A,width:0}});
+   s.addText(title,{x:1.1,y:2.7,w:SW-1,h:2.1,fontFace:FONT,fontSize:44,bold:true,color:'FFFFFF',valign:'middle',margin:0,fit:'shrink'});
+   if(ft)s.addText(ft,{x:.8,y:6.55,w:SW-.6,h:.35,fontFace:FONT,fontSize:11,color:t.mute,align:'right',margin:0});
+   s.addNotes('# '+title)}
+  cards.forEach(c=>addSlideFor(p,c,t,A,ft,SW));
+  await p.writeFile({fileName:slug()+'.pptx'});say('Saved editable PowerPoint ('+(cards.length+(title?1:0))+' slides).');
+ }catch(e){say('PowerPoint failed: '+e.message)}
+}
 async function shareAll(){
  if(!cards.length)return say('Nothing to share yet.');
  try{const files=(await allBlobs()).map((b,i)=>new File([b],nm(i),{type:'image/png'}));
@@ -197,7 +265,7 @@ async function shareAll(){
  catch(e){if(e&&e.name==='AbortError')say('Cancelled.');else{say('Share failed, saving a zip instead.');await saveAll()}}
 }
 $('#out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...document.querySelectorAll('#out .item')].indexOf(b.closest('.item'));b.dataset.a==='s'?save(i):copy(i)});
-$('#all').onclick=saveAll;$('#ppt').onclick=savePpt;$('#shr').onclick=shareAll;
+$('#all').onclick=saveAll;$('#ppt').onclick=savePpt;$('#ppte').onclick=saveEditable;$('#shr').onclick=shareAll;
 ['src','size','q','ft','solid','hdr'].forEach(id=>{$('#'+id).addEventListener('input',render);$('#'+id).addEventListener('change',render)});
 $('#fs').addEventListener('input',e=>{$('#fsv').textContent=e.target.value+'%';render()});
 $('#cn').addEventListener('input',e=>{const h=toHex(e.target.value.trim());if(h){setAccent(h);render()}});
