@@ -1,23 +1,35 @@
-# Lakeside Coffee Launch
+# Project Kijani: Turning Data Into Impact
 
-## Sep 2026 | Idea to first roast
-Sep 2026 | **Amina Otieno** and **Peter Kamau** start testing small-batch beans from farms around **Kisumu**.
-Oct 2026 | The first public tasting at **Lakeside Market** draws about 200 people.
+Jan 2025 – Mar 2025 | Establishing the Baseline
+Jan 2025 | **Project Kijani**, a fictional NGO initiative in **Western Kenya**, launched to improve household food security and economic resilience. The project targeted 2,400 households across 30 communities.
+Mar 2025 | Baseline assessments covered 2,160 households, achieving 90% of the planned sample. Only 28% of surveyed households reported adequate food consumption, while 42% reported relying on negative coping strategies.
+> BASELINE SNAPSHOT
+> 2,400 households targeted.
+> 30 communities covered.
+> 28% reported adequate food consumption.
 
-## Nov 2026 | Building the brand
-Nov 2026 | The team names the blend **Lake Sunrise** and designs the packaging with local artists.
-Early Dec | A pre-order page opens on **Instagram**, and the first 100 bags sell in a week.
-> What customers said
-> The smooth finish was the most mentioned
-> Packaging earned the most shares
+Apr 2025 – Jun 2025 | Delivering Planned Activities
+Apr 2025 | The project began distributing climate-smart agricultural inputs, providing farmer training and establishing community demonstration plots. A total of 60 demonstration plots were planned.
+Jun 2025 | 1,920 farmers had received agricultural inputs, representing 80% of the target. 1,680 farmers completed at least two training sessions, while 48 demonstration plots became operational.
+Performance | Overall activity implementation reached 76% against a quarterly target of 85%. Delays in procurement affected delivery in four communities.
 
-## Dec 2026 | Launch week
-Dec 14 | Doors open at the **Lakeside Market** stall with free tastings from 8am.
-Dec 18 | Delivery starts to cafes in **Kisumu** and nearby towns.
+Jul 2025 – Sep 2025 | Measuring Behaviour Change
+Jul 2025 | Follow-up monitoring assessed whether trained farmers were applying improved agricultural practices. Field observations covered 720 households across 24 communities.
+Sep 2025 | 68% of monitored farmers were applying at least three promoted practices, up from 22% at baseline. Adoption among women farmers reached 71%, compared with 64% among men.
+Inclusion | Women accounted for 58% of training participants, while 12% of participating households included persons with disabilities. However, accessibility barriers remained in five communities.
 
-## Jan 2027 | What comes next | projected
-Jan 2027 | A second blend is planned, but the date is not confirmed.
-Mar 2027 | Talks with a shop in **Nairobi** could add a second sales point, if agreed.
+Oct 2025 – Dec 2025 | Tracking Outcomes and Efficiency
+Oct 2025 | A household survey covering 1,920 households found that 57% reported adequate food consumption, compared with 28% at baseline. Average monthly agricultural income increased by 34%.
+Dec 2025 | The project reached 2,280 households, equivalent to 95% of its overall target. Programme expenditure stood at 87% of the approved budget, while expenditure against verified outputs averaged 91%.
+Value for Money | Cost per household reached was 12% below the approved benchmark. However, input distribution costs were higher in remote communities due to transport constraints.
 
-Small batches. Local farms. Fresh every week.
-Follow **@lakesidecoffee** for tasting dates and new blends.
+Jan 2026 – Mar 2026 | Learning, Adaptation and Results
+Jan 2026 | A learning review identified lower adoption rates among farmers with limited access to irrigation. The project redirected 15% of its remaining training budget towards water-management demonstrations.
+Mar 2026 | Endline assessments found that 69% of households reported adequate food consumption, compared with 28% at baseline. Negative coping strategies declined from 42% to 19%.
+Accountability | 312 community feedback cases were recorded, with 286 resolved, representing a 92% resolution rate. Independent verification confirmed 94% of sampled project outputs.
+> RESULTS AT A GLANCE
+> 95% of household target reached.
+> Food consumption improved from 28% to 69%.
+> Agricultural income increased by 34%.
+> 92% of feedback cases resolved.
+> 94% of sampled outputs independently verified.
