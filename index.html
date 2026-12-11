@@ -93,7 +93,15 @@ button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line
 const $=s=>document.querySelector(s);
 const PRE={wd:{w:640,h:360},sq:{w:360,h:360},st:{w:360,h:640},ig:{w:360,h:450}};
 const COLS=['#2563eb','#76b900','#dc2626','#f59e0b','#7c3aed','#0d9488','#ec4899'];
-const SAMPLE="# Sample Story\n\n## Sep 2020 | Last meeting at the Bridge\nSep 2020 | **Sadio Mane** scored twice as **Liverpool** won 2-0 at **Stamford Bridge**.\nOct 2026 | The sides drew 1-1 in the **EFL Cup** at **Anfield**.\n> Key moment\n> **Liverpool** won on penalties\n\n## Dec 2026 | Next clash | projected\nDec 2026 | **Liverpool** host **Chelsea** at **Anfield**. Status: not yet played.\n\nA plain card keeps your lines as written.\nWords in **stars** take the accent colour.";
+const SAMPLE=`# Project Kijani: Turning Data Into Impact
+
+## Jan 2025 – Mar 2025 | Establishing the Baseline
+Jan 2025 | **Project Kijani**, a fictional NGO initiative in **Western Kenya**, launched to improve household food security and economic resilience. The project targeted 2,400 households across 30 communities.
+Mar 2025 | Baseline assessments covered 2,160 households, achieving 90% of the planned sample. Only 28% of surveyed households reported adequate food consumption, while 42% reported relying on negative coping strategies.
+> BASELINE SNAPSHOT
+> 2,400 households targeted.
+> 30 communities covered.
+> 28% reported adequate food consumption.\n\nA plain card keeps your lines as written.\nWords in **stars** take the accent colour.";
 let title='',cards=[],rescued=false;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strip=t=>(t||'').replace(/\*\*/g,'');
