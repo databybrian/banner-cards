@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Banner Studio</title>
+<link rel="icon" type="image/svg+xml" href="assets/images/banner-studio-favicon.svg">
 <meta name="description" content="Paste plain text and get styled cards. Export PNG, zip or an editable PowerPoint. Free, no sign-up, runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Banner Studio">
@@ -19,7 +20,7 @@
 <meta name="twitter:description" content="Paste your text and export PNG, zip or an editable PowerPoint. Free and private.">
 <meta name="twitter:image" content="https://databybrian.github.io/banner-cards/og-image.png">
 <style>
-:root{--g:#2563eb;--gt:rgba(37,99,235,.14);--chip:#fff;--warn:#d8a31a;--fs:1;color-scheme:dark;--bg:#0b0b0b;--panel:#161616;--line:#2a2a2a;--ink:#f2f2f2;--mute:#a8a8a8}
+:root{--g:#0d9488;--gt:rgba(13,148,136,.14);--chip:#fff;--warn:#d8a31a;--fs:1;color-scheme:dark;--bg:#0b0b0b;--panel:#161616;--line:#2a2a2a;--ink:#f2f2f2;--mute:#a8a8a8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
@@ -35,9 +36,11 @@ select,input[type=text]{background:var(--bg);color:var(--ink);border:1px solid v
 label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px}
 .sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
-button.b{background:var(--g);color:var(--chip);border:0;border-radius:3px;padding:8px 14px;font:600 14px inherit;cursor:pointer}
+button.b{background:var(--g);color:var(--chip);border:0;border-radius:3px;padding:8px 14px;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
 button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+a.b{background:var(--g);color:var(--chip);border:0;border-radius:3px;padding:8px 14px;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
 #msg{font-size:13.5px;color:var(--g);min-height:20px;margin:4px 0 12px}
+#msg a{color:var(--g);font-weight:600}
 .item{margin-bottom:18px}
 .pv{width:100%;overflow:hidden}
 .tools{display:flex;gap:8px;margin-top:8px}
@@ -67,12 +70,21 @@ button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line
 .key{background:var(--gt);border-left:4px solid var(--g);padding:8px 12px;margin:8px 0 2px;border-radius:2px;font-size:calc(14px*var(--fs))}
 .key b{color:var(--g)}
 .ft{margin-top:auto;padding:6px 14px;font-size:calc(12px*var(--fs));color:var(--mute);border-top:1px solid var(--line);text-align:right}
+/* Ko-fi support placements */
+.support-top{margin:0 0 14px;font-size:13px;color:var(--mute)}
+.support-top a,.support-inline a{color:var(--g);font-weight:600;text-decoration:none}
+.support-top a:hover,.support-inline a:hover{text-decoration:underline}
+.support-free{color:var(--mute)}
+.support-inline{margin:12px 0 0;padding:10px 12px;background:var(--bg);border-left:3px solid var(--g);border-radius:3px;font-size:13px;color:var(--mute)}
+.support{margin:24px 0 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;text-align:center;font-size:14.5px;color:var(--mute)}
+.support p{margin:0 0 8px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1 class="top">Banner Studio</h1>
 <p class="sub">Paste text, pick a colour, and the cards rebuild live. Export each card as a PNG, zip, or PowerPoint.</p>
+<p class="support-top" id="support-top" hidden>☕ Enjoying Banner Studio? <a id="kofi-top" target="_blank" rel="noopener noreferrer">Buy me a coffee</a> <span class="support-free">· Always free, no ads.</span></p>
 <div class="panel">
 <textarea id="src" spellcheck="false" aria-label="Formatted text"></textarea>
 <p class="hint"><code># Title</code> makes the heading. A blank line starts a new card. For a timeline card, start with <code>## Dates | Title</code> (add <code>| projected</code> for a dashed card), then lines like <code>Nov 11 | what happened</code>. Lines starting <code>&gt;</code> make a highlight box. Without <code>##</code>, the block is a plain card; wrap words in <code>**stars**</code> to colour them.</p>
@@ -82,7 +94,7 @@ button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line
 <label>Footer (source or handle)<input type="text" id="ft" placeholder="optional"></label>
 </div>
 <div class="row">
-<label>Accent colour (name or hex)<input type="text" id="cn" value="#2563eb"></label>
+<label>Accent colour (name or hex)<input type="text" id="cn" value="#0d9488"></label>
 <div class="sw" id="sw" aria-label="Quick colours"></div>
 </div>
 <div class="row">
@@ -93,10 +105,16 @@ button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line
 </div>
 <div class="row"><button class="b" id="all">Save all (zip)</button><button class="b" id="ppte">PowerPoint (editable)</button><button class="b alt" id="ppt">PowerPoint (images)</button><button class="b alt" id="shr">Share all</button></div>
 <p class="hint">Exports: Wide 3x = 1920×1080, Square 3x = 1080×1080, Story 3x = 1080×1920, Instagram 4:5 3x = 1080×1350. Text shrinks automatically so every card keeps its exact size. The editable PowerPoint is always 16:9, with real text boxes and shapes you can edit.</p>
+<p class="support-inline" id="support-download" hidden>☕ <b>Found Banner Studio useful?</b> It’s free to use and always will be. <a id="kofi-download" target="_blank" rel="noopener noreferrer">Buy me a coffee</a> if you’d like to support its development.</p>
 </div>
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="page-title"></div>
 <div id="out"></div>
+<footer class="support" id="support" hidden>
+  <p><b>Banner Studio is free, with no ads.</b> If it helped you, you can buy me a coffee.</p>
+  <a class="b" id="kofi" target="_blank" rel="noopener noreferrer">Buy me a coffee on Ko-fi</a>
+  <p class="hint" style="margin:8px 0 0">Opens Ko-fi in a new tab. Choose an amount and pay with PayPal or a card. No Ko-fi account needed.</p>
+</footer>
 </div>
 <script src="lib/html2canvas.min.js"></script>
 <script src="lib/jszip.min.js"></script>
@@ -106,7 +124,7 @@ button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line
 'use strict';
 const $=s=>document.querySelector(s);
 const PRE={wd:{w:640,h:360},sq:{w:360,h:360},st:{w:360,h:640},ig:{w:360,h:450}};
-const COLS=['#2563eb','#76b900','#dc2626','#f59e0b','#7c3aed','#0d9488','#ec4899'];
+const COLS=['#0d9488','#60a5fa','#76b900','#dc2626','#f59e0b','#7c3aed','#ec4899'];
 const SAMPLE=`# Project Kijani: Turning Data Into Impact
 
 ## Jan 2025 – Mar 2025 | Establishing the Baseline
@@ -119,7 +137,7 @@ Mar 2025 | Baseline assessments covered 2,160 households, achieving 90% of the p
 
 A plain card keeps your lines as written.
 Words in **stars** take the accent colour.`;
-let title='',cards=[],rescued=false;
+let title='',cards=[],rescued=false,SUPPORT='';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strip=t=>(t||'').replace(/\*\*/g,'');
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="acc">$1</span>');
@@ -127,6 +145,22 @@ const say=t=>{$('#msg').textContent=t};
 const stage=document.createElement('div');stage.style.cssText='position:fixed;left:-99999px;top:0';document.body.appendChild(stage);
 function toHex(v){const t=document.createElement('span');t.style.color=v;if(!t.style.color)return null;document.body.appendChild(t);const m=getComputedStyle(t).color.match(/\d+/g);t.remove();return '#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('')}
 function setAccent(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,s=document.documentElement.style;s.setProperty('--g',h);s.setProperty('--gt',`rgba(${r},${g},${b},.14)`);s.setProperty('--chip',(r*299+g*587+b*114)/1000>140?'#000':'#fff')}
+async function loadSiteConfig(){
+  try{
+    const r=await fetch('config/site.json',{cache:'no-cache'});
+    if(!r.ok)return;
+    const site=await r.json();
+    if(site&&typeof site.kofi_url==='string'&&/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(site.kofi_url.trim())){
+      SUPPORT=site.kofi_url.trim();
+      $('#kofi').href=SUPPORT;
+      $('#kofi-top').href=SUPPORT;
+      $('#kofi-download').href=SUPPORT;
+      $('#support').hidden=false;
+      $('#support-top').hidden=false;
+      $('#support-download').hidden=false;
+    }
+  }catch(_){}
+}
 function parse(text){
  const out=[];let t='',cur=null;rescued=false;
  const flush=()=>{if(cur){out.push(cur);cur=null}};
@@ -207,7 +241,15 @@ async function copy(i){
  say('Copy and share aren’t available here, so the PNG was saved instead.');await save(i);
 }
 async function allBlobs(){const b=[];for(let i=0;i<cards.length;i++){say(`Rendering ${i+1} of ${cards.length}…`);b.push(await snap(i))}return b}
-async function saveAll(){if(!cards.length)return say('Nothing to export yet.');try{const z=new JSZip(),bl=await allBlobs();bl.forEach((b,i)=>z.file(nm(i),b));download(await z.generateAsync({type:'blob'}),slug()+'_cards.zip');say('Saved zip of '+cards.length+' cards.')}catch(e){say('Export failed: '+e.message)}}
+async function saveAll(){
+ if(!cards.length)return say('Nothing to export yet.');
+ try{
+  const z=new JSZip(),bl=await allBlobs();bl.forEach((b,i)=>z.file(nm(i),b));
+  download(await z.generateAsync({type:'blob'}),slug()+'_cards.zip');
+  say('Saved zip of '+cards.length+' cards.');
+  if(SUPPORT){const a=document.createElement('a');a.href=SUPPORT;a.target='_blank';a.rel='noopener noreferrer';a.textContent='buy me a coffee';$('#msg').append(' If this helped, you can ',a,'.')}
+ }catch(e){say('Export failed: '+e.message)}
+}
 async function savePpt(){
  if(!cards.length)return say('Nothing to export yet.');
  try{
@@ -272,7 +314,7 @@ async function saveEditable(){
  if(!cards.length)return say('Nothing to export yet.');
  try{
   const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title=title||'Banner';
-  const t=PAL(),A=(toHex($('#cn').value.trim())||'#2563eb').slice(1).toUpperCase(),ft=$('#ft').value.trim(),SW=12.333,R=p.ShapeType.rect;
+  const t=PAL(),A=(toHex($('#cn').value.trim())||'#0d9488').slice(1).toUpperCase(),ft=$('#ft').value.trim(),SW=12.333,R=p.ShapeType.rect;
   if(title){const s=p.addSlide();s.background={color:t.bg};
    s.addShape(R,{x:.5,y:2.7,w:SW,h:2.1,fill:{color:'000000'},line:{color:'000000',width:0}});
    s.addShape(R,{x:.5,y:2.7,w:.2,h:2.1,fill:{color:A},line:{color:A,width:0}});
@@ -296,7 +338,7 @@ $('#fs').addEventListener('input',e=>{$('#fsv').textContent=e.target.value+'%';r
 $('#cn').addEventListener('input',e=>{const h=toHex(e.target.value.trim());if(h){setAccent(h);render()}});
 const sw=$('#sw');COLS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.title=c;b.setAttribute('aria-label','Accent '+c);b.onclick=()=>{$('#cn').value=c;setAccent(c);render()};sw.appendChild(b)});
 window.addEventListener('resize',layout);
-$('#src').value=SAMPLE;setAccent('#2563eb');render();
+$('#src').value=SAMPLE;setAccent('#0d9488');render();loadSiteConfig();
 })();
 </script>
 </body>
