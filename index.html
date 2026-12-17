@@ -21,6 +21,10 @@
 <meta name="twitter:image" content="https://databybrian.github.io/banner-cards/og-image.png">
 <style>
 :root{--g:#0d9488;--gt:rgba(13,148,136,.14);--chip:#fff;--warn:#d8a31a;--fs:1;color-scheme:dark;--bg:#0b0b0b;--panel:#161616;--line:#2a2a2a;--ink:#f2f2f2;--mute:#a8a8a8}
+:root[data-theme="light"]{color-scheme:light;--bg:#ffffff;--panel:#f4f4f4;--line:#d6d6d6;--ink:#111111;--mute:#555555}
+:root[data-theme="light"] .hdr,:root[data-theme="light"] .bh{background:#18181b;color:#ffffff}
+:root[data-theme="light"] .proj .when{color:#000000}
+:root[data-theme="light"] .proj .d{color:#9a6700}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
@@ -101,7 +105,7 @@ a.b{background:var(--g);color:var(--chip);border:0;border-radius:3px;padding:8px
 <label>Text size <span id="fsv">100%</span><input type="range" id="fs" min="60" max="140" step="5" value="100"></label>
 <label class="chk"><input type="checkbox" id="solid"> Solid background</label>
 <label class="chk"><input type="checkbox" id="hdr"> Title on first PNG</label>
-<label>Slide theme<select id="theme"><option value="dark">Dark (matches cards)</option><option value="light">Light</option></select></label>
+<label>Theme (cards &amp; slides)<select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
 </div>
 <div class="row"><button class="b" id="all">Save all (zip)</button><button class="b" id="ppte">PowerPoint (editable)</button><button class="b alt" id="ppt">PowerPoint (images)</button><button class="b alt" id="shr">Share all</button></div>
 <p class="hint">Exports: Wide 3x = 1920×1080, Square 3x = 1080×1080, Story 3x = 1080×1920, Instagram 4:5 3x = 1080×1350. Text shrinks automatically so every card keeps its exact size. The editable PowerPoint is always 16:9, with real text boxes and shapes you can edit.</p>
@@ -145,6 +149,7 @@ const say=t=>{$('#msg').textContent=t};
 const stage=document.createElement('div');stage.style.cssText='position:fixed;left:-99999px;top:0';document.body.appendChild(stage);
 function toHex(v){const t=document.createElement('span');t.style.color=v;if(!t.style.color)return null;document.body.appendChild(t);const m=getComputedStyle(t).color.match(/\d+/g);t.remove();return '#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('')}
 function setAccent(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,s=document.documentElement.style;s.setProperty('--g',h);s.setProperty('--gt',`rgba(${r},${g},${b},.14)`);s.setProperty('--chip',(r*299+g*587+b*114)/1000>140?'#000':'#fff')}
+function setTheme(v){document.documentElement.setAttribute('data-theme',v==='light'?'light':'dark')}
 async function loadSiteConfig(){
   try{
     const r=await fetch('config/site.json',{cache:'no-cache'});
@@ -228,7 +233,8 @@ function render(){
 }
 async function snap(i){
  const solid=$('#solid').checked,n=makeNode(i);stage.appendChild(n);fit(n);
- try{const cv=await html2canvas(n,{scale:+$('#q').value,backgroundColor:solid?getComputedStyle(document.body).backgroundColor:null,logging:false,useCORS:true});
+ const bg=solid?getComputedStyle(document.documentElement).getPropertyValue('--bg').trim():null;
+ try{const cv=await html2canvas(n,{scale:+$('#q').value,backgroundColor:bg||null,logging:false,useCORS:true});
   return await new Promise(r=>cv.toBlob(r,'image/png'))}finally{n.remove()}
 }
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
@@ -334,11 +340,12 @@ async function shareAll(){
 $('#out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...document.querySelectorAll('#out .item')].indexOf(b.closest('.item'));b.dataset.a==='s'?save(i):copy(i)});
 $('#all').onclick=saveAll;$('#ppt').onclick=savePpt;$('#ppte').onclick=saveEditable;$('#shr').onclick=shareAll;
 ['src','size','q','ft','solid','hdr'].forEach(id=>{$('#'+id).addEventListener('input',render);$('#'+id).addEventListener('change',render)});
+$('#theme').addEventListener('change',e=>{setTheme(e.target.value);render()});
 $('#fs').addEventListener('input',e=>{$('#fsv').textContent=e.target.value+'%';render()});
 $('#cn').addEventListener('input',e=>{const h=toHex(e.target.value.trim());if(h){setAccent(h);render()}});
 const sw=$('#sw');COLS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.title=c;b.setAttribute('aria-label','Accent '+c);b.onclick=()=>{$('#cn').value=c;setAccent(c);render()};sw.appendChild(b)});
 window.addEventListener('resize',layout);
-$('#src').value=SAMPLE;setAccent('#0d9488');render();loadSiteConfig();
+$('#src').value=SAMPLE;setTheme($('#theme').value);setAccent('#0d9488');render();loadSiteConfig();
 })();
 </script>
 </body>
