@@ -208,19 +208,22 @@ a.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px
 const $=s=>document.querySelector(s);
 const PRE={wd:{w:640,h:360},sq:{w:360,h:360},st:{w:360,h:640},ig:{w:360,h:450}};
 const COLS=[
-  {c:'#0d9488',n:'Teal'},
-  {c:'#2563eb',n:'Blue'},
-  {c:'#7c3aed',n:'Violet'},
-  {c:'#db2777',n:'Pink'},
-  {c:'#dc2626',n:'Red'},
-  {c:'#ea580c',n:'Orange'},
-  {c:'#a16207',n:'Gold'},
-  {c:'#059669',n:'Emerald'},
-  {c:'#0891b2',n:'Cyan'},
-  {c:'#4d7c0f',n:'Olive'},
-  {c:'#64748b',n:'Slate'},
-  {c:'#a15216',n:'Brown'}
+  {c:'#0d9488',d:'#5eead4',n:'Teal'},
+  {c:'#2563eb',d:'#60a5fa',n:'Blue'},
+  {c:'#7c3aed',d:'#c4b5fd',n:'Violet'},
+  {c:'#db2777',d:'#f9a8d4',n:'Pink'},
+  {c:'#dc2626',d:'#fca5a5',n:'Red'},
+  {c:'#ea580c',d:'#fdba74',n:'Orange'},
+  {c:'#a16207',d:'#fcd34d',n:'Gold'},
+  {c:'#059669',d:'#6ee7b7',n:'Emerald'},
+  {c:'#0891b2',d:'#67e8f9',n:'Cyan'},
+  {c:'#4d7c0f',d:'#bef264',n:'Olive'},
+  {c:'#64748b',d:'#cbd5e1',n:'Slate'},
+  {c:'#a15216',d:'#d6a06f',n:'Brown'}
 ];
+function paletteColour(item){
+  return $('#theme').value==='dark'?item.d:item.c;
+}
 const SAMPLE=`# Project Kijani: Turning Data Into Impact
 
 ## Jan 2025 – Mar 2025 | Establishing the Baseline
@@ -612,27 +615,65 @@ async function shareAll(){
 $('#out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...document.querySelectorAll('#out .item')].indexOf(b.closest('.item'));b.dataset.a==='s'?save(i):copy(i)});
 $('#all').onclick=saveAll;$('#pdf').onclick=savePdf;$('#ppte').onclick=saveEditable;$('#shr').onclick=shareAll;
 ['src','size','q','ft','solid','hdr'].forEach(id=>{$('#'+id).addEventListener('input',render);$('#'+id).addEventListener('change',render)});
-$('#theme').addEventListener('change',e=>{setTheme(e.target.value);render()});
+$('#theme').addEventListener('change',e=>{
+  const prev=$('#cn').value.trim().toLowerCase();
+  setTheme(e.target.value);
+  const match=COLS.find(it=>it.c.toLowerCase()===prev||it.d.toLowerCase()===prev);
+  if(match){
+    const c=paletteColour(match);
+    $('#cn').value=c;
+    setAccent(c);
+  }
+  updatePalette();
+  render();
+});
 $('#fs').addEventListener('input',e=>{$('#fsv').textContent=e.target.value+'%';render()});
 const sw=$('#sw');
-const swBtns=COLS.map(({c,n})=>{
+const swBtns=COLS.map(item=>{
   const b=document.createElement('button');
   b.type='button';
-  b.style.background=c;
-  b.title=n+' '+c;
-  b.setAttribute('aria-label','Accent '+n);
-  b.setAttribute('aria-pressed',c==='#0d9488'?'true':'false');
-  b.onclick=()=>{$('#cn').value=c;setAccent(c);syncSwatches(c);render()};
+  b.dataset.name=item.n;
+  b.title=item.n;
+  b.setAttribute('aria-label','Accent '+item.n);
+  b.onclick=()=>{
+    const c=paletteColour(item);
+    $('#cn').value=c;
+    setAccent(c);
+    syncSwatches(c);
+    render();
+  };
   sw.appendChild(b);
   return b;
 });
+function updatePalette(){
+  swBtns.forEach((b,i)=>{
+    const item=COLS[i];
+    const c=paletteColour(item);
+    b.style.background=c;
+    b.title=item.n+' '+c;
+    b.setAttribute('aria-pressed',
+      c.toLowerCase()===$('#cn').value.trim().toLowerCase()
+        ?'true':'false'
+    );
+  });
+}
 function syncSwatches(hex){
   const norm=(hex||'').toLowerCase();
-  swBtns.forEach(b=>b.setAttribute('aria-pressed',b.title.toLowerCase()===norm?'true':'false'));
+  swBtns.forEach((b,i)=>{
+    const item=COLS[i];
+    b.setAttribute('aria-pressed',paletteColour(item).toLowerCase()===norm?'true':'false');
+  });
 }
 $('#cn').addEventListener('input',e=>{const h=toHex(e.target.value.trim());if(h){setAccent(h);syncSwatches(h);render()}});
 window.addEventListener('resize',layout);
-$('#src').value=SAMPLE;setTheme($('#theme').value);setAccent('#0d9488');syncSwatches('#0d9488');render();loadSiteConfig();
+$('#src').value=SAMPLE;
+setTheme($('#theme').value);
+const initAccent=paletteColour(COLS[0]);
+$('#cn').value=initAccent;
+setAccent(initAccent);
+updatePalette();
+render();
+loadSiteConfig();
 })();
 </script>
 </body>
