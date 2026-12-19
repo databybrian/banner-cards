@@ -35,9 +35,18 @@ Body bullets (plain-card lines and undated timeline lines) need no bullet marker
 Highlight box lines are written one directly under the other, with NO blank line between them.
 The ONLY explicit bullet syntax in the source is ">" for the highlight box. Never use "-", "*", "•", numbering, or tables.
 
-HIGHLIGHT BOX (optional, either mode)
+HIGHLIGHT BOX (optional in either mode, but important)
 
-Appears at the end of a card as a tinted box, visually distinct from body bullets:
+Appears at the end of a card as a tinted box, visually distinct from body bullets.
+It is OPTIONAL, but strongly recommended when you need to separate secondary or supporting content from the main points so the two are not mixed.
+Use a highlight box for content such as:
+- data sources, references or links;
+- baseline snapshots, key facts or quick stats;
+- caveats, limitations, methodology notes or uncertainty warnings;
+- context, definitions or next steps;
+- any supporting detail that should not sit alongside the main narrative points.
+
+Highlight box format:
 - first ">" line is the box title (2 to 5 words);
 - the next up to 3 ">" lines are points, one per line, 20 words at most each;
 - no blank lines before, between or after these lines;
@@ -63,6 +72,7 @@ Paraphrase. Keep sentences short and neutral. Label possibilities as possibiliti
 Keep time order and group into 3 to 8 cards.
 Keep lines concise so each card fits one slide; the tool auto-shrinks text, but very long lines reduce legibility.
 Each card should read on its own as one slide: one idea per card.
+Keep main points in the card body. Move sources, caveats, snapshots, definitions or other supporting content into a highlight box so it is not mixed with the main points.
 
 CORRECT EXAMPLE
 
@@ -91,6 +101,13 @@ The tie remained a key fixture in both clubs' seasons.
 > Regular cup meetings between the clubs.
 > Rotated squads in the early rounds.
 
+## Data Sources
+Match summaries and results were checked against official cup records.
+Team lineups and goal timings were verified from match reports.
+> Open data sources
+> **EFL** official match reports
+> **Liverpool** and **Chelsea** club archives
+
 WRONG (do not do this)
 
 Sep 2020 | Last meeting
@@ -103,6 +120,6 @@ Key moments
 > (blank line between highlight lines)
 
 In summary:
-"#" makes the overall heading. Every card starts with a "##" header — "## Date range | Card title" in TIMELINE mode, "## Card title" in PLAIN mode. Dated lines look like "Nov 11 | what happened". Undated lines and PLAIN card lines become body bullet points automatically, so write them as short points with no leading "-" or "•" and no "|". Lines starting ">" form a separate highlight box: the first is the title, the rest are points, all with no blank lines between them. Wrap people, organisations and places in **stars** only inside card body text.
+"#" makes the overall heading. Every card starts with a "##" header — "## Date range | Card title" in TIMELINE mode, "## Card title" in PLAIN mode. Dated lines look like "Nov 11 | what happened". Undated lines and PLAIN card lines become body bullet points automatically, so write them as short points with no leading "-" or "•" and no "|". Lines starting ">" form a separate highlight box: it is optional in either mode, but important for content that cannot be mixed with the main points — such as sources, caveats, snapshots, definitions or supporting notes. The first ">" line is the box title, the rest are points, all with no blank lines between them. Wrap people, organisations and places in **stars** only inside card body text.
 
 STORY: [STORY]
