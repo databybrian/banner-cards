@@ -20,8 +20,8 @@
 <meta name="twitter:description" content="Paste your text and export PNG, zip or an editable PowerPoint. Free and private.">
 <meta name="twitter:image" content="https://databybrian.github.io/banner-cards/og-image.png">
 <style>
-:root{--g:#0d9488;--gt:rgba(13,148,136,.14);--chip:#fff;--warn:#f6c660;--fs:1;color-scheme:dark;--bg:#070c0e;--panel:#0f171a;--line:#1f2c32;--ink:#f2f2f2;--mute:#98a6ad;--plum:#2b122b;--plum-line:#442044;--teal-btn:#0d9488;--teal-btn-hov:#0f766e}
-:root[data-theme="light"]{color-scheme:light;--bg:#f8fafc;--panel:#ffffff;--line:#d6dde0;--ink:#111111;--mute:#555555}
+:root{--g:#0d9488;--gt:rgba(13,148,136,.14);--chip:#fff;--warn:#f6c660;--fs:1;color-scheme:dark;--bg:#070c0e;--panel:#0f171a;--line:#1f2c32;--ink:#f2f2f2;--mute:#98a6ad;--plum:#2b122b;--plum-line:#442044;--teal-btn:#0d9488;--teal-btn-hov:#0f766e;--sub-surface:rgba(7,12,14,.55);--sub-surface-soft:rgba(7,12,14,.45)}
+:root[data-theme="light"]{color-scheme:light;--bg:#f8fafc;--panel:#ffffff;--line:#d6dde0;--ink:#111111;--mute:#555555;--sub-surface:#f1f5f9;--sub-surface-soft:#f8fafc}
 :root[data-theme="light"] .hdr,:root[data-theme="light"] .bh{background:#11181c;color:#ffffff}
 :root[data-theme="light"] .proj .when{color:#000000}
 :root[data-theme="light"] .proj .d{color:#9a6700}
@@ -44,20 +44,43 @@ a.kofi-pill[hidden]{display:none}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:18px}
 textarea{width:100%;min-height:210px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:12px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;outline:none}
 textarea:focus,select:focus,input[type=text]:focus{border-color:var(--g)}
-.hint{font-size:12.5px;color:var(--mute);margin:8px 0 14px;line-height:1.5}
-.hint code{background:var(--bg);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
-label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mute);gap:4px}
-select,input[type=text]{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:14px inherit;min-width:110px;outline:none}
-label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px}
-.sw{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;transition:transform .12s ease,border-color .12s ease}
-.sw button:hover{transform:scale(1.1);border-color:#fff}
-button.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px 15px;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block;transition:opacity .15s ease}
+/* Upgraded syntax legend */
+.ctl-hint-box{margin:10px 0 16px;padding:10px 12px;background:var(--sub-surface);border:1px solid var(--line);border-left:3px solid var(--g);border-radius:6px;font-size:12.5px;line-height:1.55;color:var(--mute)}
+.ctl-hint-box code{background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--ink);font-size:12px}
+/* Form controls row */
+.ctl-grid{display:grid;grid-template-columns:190px 104px 1fr;gap:12px;margin-bottom:14px;align-items:end}
+.ctl-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.01em}
+.ctl-field input,.ctl-field select{width:100%;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:400 14px/1.2 inherit;outline:none}
+/* Accent colour row & swatches */
+.ctl-accent-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px;background:var(--sub-surface-soft);border:1px solid var(--line);border-radius:6px;margin-bottom:14px}
+.ctl-accent-input{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 10px 4px 6px}
+.ctl-accent-input:focus-within{border-color:var(--g)}
+.ctl-accent-dot{width:20px;height:20px;border-radius:50%;background:var(--g);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);flex:none}
+.ctl-accent-input input{border:0;background:transparent;padding:4px 2px;width:96px;font:500 13.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);outline:none;min-width:0}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1}
+.sw button{position:relative;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.24);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);padding:0;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+:root[data-theme="light"] .sw button{border-color:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw button:hover{transform:translateY(-1px) scale(1.08)}
+.sw button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink),inset 0 0 0 1px rgba(0,0,0,.25);transform:scale(1.06)}
+/* Display options row */
+.ctl-opts{display:grid;grid-template-columns:1.4fr auto auto 150px;gap:12px;align-items:center;padding:10px 12px;background:var(--sub-surface-soft);border:1px solid var(--line);border-radius:6px;margin-bottom:14px}
+.ctl-slider-wrap{display:flex;flex-direction:column;gap:4px}
+.ctl-slider-head{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:600}
+.ctl-slider-head span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl-opts input[type=range]{width:100%;accent-color:var(--g);cursor:pointer;margin:2px 0 0}
+.ctl-chk{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink);cursor:pointer;white-space:nowrap;padding:7px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--line);user-select:none}
+.ctl-chk input{accent-color:var(--g);margin:0}
+/* Action buttons */
+.ctl-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:2px}
+.ctl-actions-sep{width:1px;height:24px;background:var(--line);margin:0 2px}
+button.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px 15px;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block;transition:opacity .15s ease,border-color .15s ease}
+button.b.primary{background:var(--g);color:var(--chip);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 button.b:hover{opacity:.92}
 button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button.b.alt:hover{border-color:var(--g);color:var(--g)}
 a.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px 15px;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.ctl-export-note{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);line-height:1.55}
+/* Output & cards */
 #msg{font-size:13.5px;color:var(--g);min-height:20px;margin:4px 0 12px}
 #msg a{color:var(--g);font-weight:600}
 .item{margin-bottom:20px}
@@ -89,6 +112,13 @@ a.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px
 .key{background:var(--gt);border-left:4px solid var(--g);padding:8px 12px;margin:8px 0 2px;border-radius:4px;font-size:calc(14px*var(--fs))}
 .key b{color:var(--g)}
 .ft{margin-top:auto;padding:6px 14px;font-size:calc(12px*var(--fs));color:var(--mute);border-top:1px solid var(--line);text-align:right}
+@media (max-width:700px){
+  .ctl-grid{grid-template-columns:1fr 1fr}
+  .ctl-grid > :last-child{grid-column:span 2}
+  .ctl-opts{grid-template-columns:1fr 1fr}
+  .ctl-opts > :first-child,.ctl-opts > :last-child{grid-column:span 2}
+  .ctl-actions-sep{display:none}
+}
 @media (max-width:600px){
   .brand-sep,.brand-sub{display:none}
   .topbar-in{padding:10px 14px}
@@ -109,24 +139,57 @@ a.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px
 <p class="sub">Paste text, pick a colour, and the cards rebuild live. Export each card as a PNG, zip, or PowerPoint.</p>
 <div class="panel">
 <textarea id="src" spellcheck="false" aria-label="Formatted text"></textarea>
-<p class="hint"><code># Title</code> makes the heading. A blank line starts a new card. For a timeline card, start with <code>## Dates | Title</code> (add <code>| projected</code> for a dashed card), then lines like <code>Nov 11 | what happened</code>. Lines starting <code>&gt;</code> make a highlight box. Without <code>##</code>, the block is a plain card; wrap words in <code>**stars**</code> to colour them.</p>
-<div class="row">
-<label>Size<select id="size"><option value="wd">Wide 16:9 (default)</option><option value="sq">Square 1:1</option><option value="st">Story 9:16</option><option value="ig">Instagram 4:5</option></select></label>
-<label>Quality<select id="q"><option value="2">2x</option><option value="3" selected>3x</option></select></label>
-<label>Footer (source or handle)<input type="text" id="ft" placeholder="optional"></label>
+
+<div class="ctl-hint-box">
+  <code># Title</code> makes the heading. A blank line starts a new card. For a timeline card, start with <code>## Dates | Title</code> (add <code>| projected</code> for a dashed card), then lines like <code>Nov 11 | what happened</code>. Lines starting <code>&gt;</code> make a highlight box. Without <code>##</code>, the block is a plain card; wrap words in <code>**stars**</code> to colour them.
 </div>
-<div class="row">
-<label>Accent colour (name or hex)<input type="text" id="cn" value="#0d9488"></label>
-<div class="sw" id="sw" aria-label="Quick colours"></div>
+
+<div class="ctl-grid">
+  <label class="ctl-field">Size
+    <select id="size">
+      <option value="wd">Wide 16:9 (default)</option>
+      <option value="sq">Square 1:1</option>
+      <option value="st">Story 9:16</option>
+      <option value="ig">Instagram 4:5</option>
+    </select>
+  </label>
+  <label class="ctl-field">Quality
+    <select id="q"><option value="2">2x</option><option value="3" selected>3x</option></select>
+  </label>
+  <label class="ctl-field">Footer (source or handle)
+    <input type="text" id="ft" placeholder="optional">
+  </label>
 </div>
-<div class="row">
-<label>Text size <span id="fsv">100%</span><input type="range" id="fs" min="60" max="140" step="5" value="100"></label>
-<label class="chk"><input type="checkbox" id="solid"> Solid background</label>
-<label class="chk"><input type="checkbox" id="hdr"> Title on first PNG</label>
-<label>Theme (cards &amp; slides)<select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+
+<div class="ctl-accent-row">
+  <div class="ctl-accent-input">
+    <span class="ctl-accent-dot" aria-hidden="true"></span>
+    <input type="text" id="cn" value="#0d9488" aria-label="Accent colour (name or hex)">
+  </div>
+  <div class="sw" id="sw" aria-label="Quick colours"></div>
 </div>
-<div class="row"><button class="b" id="all">Save all (zip)</button><button class="b" id="ppte">PowerPoint (editable)</button><button class="b alt" id="ppt">PowerPoint (images)</button><button class="b alt" id="shr">Share all</button></div>
-<p class="hint" style="margin-bottom:0">Exports: Wide 3x = 1920×1080, Square 3x = 1080×1080, Story 3x = 1080×1920, Instagram 4:5 3x = 1080×1350. Text shrinks automatically so every card keeps its exact size. The editable PowerPoint is always 16:9, with real text boxes and shapes you can edit.</p>
+
+<div class="ctl-opts">
+  <div class="ctl-slider-wrap">
+    <div class="ctl-slider-head"><span>Text size</span><span id="fsv">100%</span></div>
+    <input type="range" id="fs" min="60" max="140" step="5" value="100">
+  </div>
+  <label class="ctl-chk"><input type="checkbox" id="solid"> Solid background</label>
+  <label class="ctl-chk"><input type="checkbox" id="hdr"> Title on first PNG</label>
+  <label class="ctl-field">Theme (cards &amp; slides)
+    <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+  </label>
+</div>
+
+<div class="ctl-actions">
+  <button class="b primary" id="all">Save all (zip)</button>
+  <button class="b primary" id="ppte">PowerPoint (editable)</button>
+  <span class="ctl-actions-sep" aria-hidden="true"></span>
+  <button class="b alt" id="ppt">PowerPoint (images)</button>
+  <button class="b alt" id="shr">Share all</button>
+</div>
+
+<p class="ctl-export-note">Exports: Wide 3x = 1920×1080, Square 3x = 1080×1080, Story 3x = 1080×1920, Instagram 4:5 3x = 1080×1350. Text shrinks automatically so every card keeps its exact size. The editable PowerPoint is always 16:9, with real text boxes and shapes you can edit.</p>
 </div>
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="page-title"></div>
@@ -349,10 +412,25 @@ $('#all').onclick=saveAll;$('#ppt').onclick=savePpt;$('#ppte').onclick=saveEdita
 ['src','size','q','ft','solid','hdr'].forEach(id=>{$('#'+id).addEventListener('input',render);$('#'+id).addEventListener('change',render)});
 $('#theme').addEventListener('change',e=>{setTheme(e.target.value);render()});
 $('#fs').addEventListener('input',e=>{$('#fsv').textContent=e.target.value+'%';render()});
-$('#cn').addEventListener('input',e=>{const h=toHex(e.target.value.trim());if(h){setAccent(h);render()}});
-const sw=$('#sw');COLS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.title=c;b.setAttribute('aria-label','Accent '+c);b.onclick=()=>{$('#cn').value=c;setAccent(c);render()};sw.appendChild(b)});
+const sw=$('#sw');
+const swBtns=COLS.map(c=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.style.background=c;
+  b.title=c;
+  b.setAttribute('aria-label','Accent '+c);
+  b.setAttribute('aria-pressed',c==='#0d9488'?'true':'false');
+  b.onclick=()=>{$('#cn').value=c;setAccent(c);syncSwatches(c);render()};
+  sw.appendChild(b);
+  return b;
+});
+function syncSwatches(hex){
+  const norm=(hex||'').toLowerCase();
+  swBtns.forEach(b=>b.setAttribute('aria-pressed',b.title.toLowerCase()===norm?'true':'false'));
+}
+$('#cn').addEventListener('input',e=>{const h=toHex(e.target.value.trim());if(h){setAccent(h);syncSwatches(h);render()}});
 window.addEventListener('resize',layout);
-$('#src').value=SAMPLE;setTheme($('#theme').value);setAccent('#0d9488');render();loadSiteConfig();
+$('#src').value=SAMPLE;setTheme($('#theme').value);setAccent('#0d9488');syncSwatches('#0d9488');render();loadSiteConfig();
 })();
 </script>
 </body>
