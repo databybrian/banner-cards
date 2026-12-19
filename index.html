@@ -313,9 +313,10 @@ function makeNode(i,forced){
  return w;
 }
 function makeTitleNode(){
- const w=document.createElement('div');w.className='xw';
- w.style.cssText='width:640px;height:360px;background:var(--bg);justify-content:center;';
- w.innerHTML=`<div class="hdr" style="margin:0 26px;padding:22px 24px 22px 30px;border:0;border-left:10px solid var(--g);border-radius:0"><h2 style="font-size:34px;line-height:1.25">${esc(title)}</h2></div>`;
+ const w=document.createElement('div');
+ w.className='xw';
+ w.style.cssText='width:640px;height:360px;background:var(--bg);position:relative;';
+ w.innerHTML=`<div style="position:absolute;left:24px;top:129.6px;width:592px;height:100.8px;background:#090f12;border-left:9.6px solid var(--g);box-sizing:border-box;display:flex;align-items:center;padding-left:28.8px"><h2 style="margin:0;font-size:29.33px;line-height:1.15;color:#fff;font-weight:700;max-width:520px">${esc(title)}</h2></div>`;
  return w;
 }
 function fit(w){
@@ -439,14 +440,18 @@ function runs(t,acc,col,bold){const out=[];let on=false;for(const p of t.split('
 const PAL=()=>$('#theme').value==='light'?{bg:'F8FAFC',panel:'FFFFFF',line:'D6DDE0',ink:'111111',mute:'555555'}:{bg:'070C0E',panel:'0F171A',line:'1F2C32',ink:'F2F2F2',mute:'98A6AD'};
 const onAcc=a=>{const n=parseInt(a,16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>140?'000000':'FFFFFF'};
 const FONT='Calibri';
+const CW=0.415,LH=1.45,PARA_GAP=11,KEY_GAP=.28,BI=.375;
+const estLines=(txt,widthIn,pt)=>Math.max(1,Math.ceil((strip(txt).length)/(Math.floor((widthIn*72)/(pt*CW))||1)));
+
 function addSlideFor(p,c,t,A,ft,SW){
  const s=p.addSlide();s.background={color:t.bg};
  const proj=c.t==='tl'&&c.proj,AC=proj?'F6C660':A,AT=proj&&t.bg==='F8FAFC'?'9A6700':AC,R=p.ShapeType.rect;
+ const noLine={type:'none',color:t.panel,width:.5,transparency:100};
  s.addShape(R,{x:.5,y:.5,w:SW,h:6.5,fill:{color:t.panel},line:{color:proj?'F6C660':t.line,width:proj?1.5:1,dashType:proj?'dash':'solid'}});
  let top=.75;
  if(c.t==='tl'){
-  s.addShape(R,{x:.5,y:.5,w:SW,h:.95,fill:{color:'090F12'},line:{color:'090F12',width:0}});
-  s.addShape(R,{x:.5,y:.5,w:.14,h:.95,fill:{color:AC},line:{color:AC,width:0}});
+  s.addShape(R,{x:.5,y:.5,w:SW,h:.95,fill:{color:'090F12'},line:noLine});
+  s.addShape(R,{x:.5,y:.5,w:.14,h:.95,fill:{color:AC},line:noLine});
   const cw=c.when?Math.min(3.6,(c.when||'').length*.105+.55):0;
   if(c.when)s.addText(c.when,{shape:p.ShapeType.roundRect,rectRadius:.1,x:.9,y:.72,w:cw,h:.5,fill:{color:AC},color:proj?'000000':onAcc(A),fontFace:FONT,fontSize:14,bold:true,align:'center',valign:'middle',margin:0});
   const tx=c.when?.9+cw+.25:.9;
@@ -456,29 +461,30 @@ function addSlideFor(p,c,t,A,ft,SW){
  const bottom=ft?6.45:6.8,areaH=bottom-top;
  if(ft)s.addText(ft,{x:.8,y:6.55,w:SW-.6,h:.35,fontFace:FONT,fontSize:11,color:t.mute,align:'right',valign:'middle',margin:0});
 
- const X=.82, UW=SW-.62;
+ const X=.8,UW=SW-.6;
  const kn=c.key.length?Math.min(c.key.length,4):0;
- const boxH=pt=>kn?(kn*(pt-2)*1.32/72+.34):0;
+ const boxH=pt=>kn?(kn*(pt-2)*1.30/72+.34):0;
+
  const drawKey=(y,pt)=>{
   if(!kn)return;
   const h=boxH(pt);
-  s.addShape(R,{x:X,y,w:UW,h,fill:{color:AC,transparency:86},line:{color:AC,width:0}});
-  s.addShape(R,{x:X,y,w:.07,h,fill:{color:AC},line:{color:AC,width:0}});
-  const arr=[{text:strip(c.key[0]),options:{bold:true,color:AT,breakLine:kn>1}}];
-  c.key.slice(1,4).forEach((k,i,a)=>[{text:'•  ',options:{color:AT}}].concat(runs(k,AT,t.ink)).forEach((r,j,rr)=>{
-   const o=Object.assign({},r.options);
-   if(j===rr.length-1&&i<a.length-1)o.breakLine=true;
-   arr.push({text:r.text,options:o});
-  }));
+  s.addShape(R,{x:X,y,w:UW,h,fill:{color:AC,transparency:86},line:noLine});
+  s.addShape(R,{x:X,y,w:.07,h,fill:{color:AC},line:noLine});
+  const arr=[{text:strip(c.key[0]),options:{bold:true,color:AT,breakLine:kn>1,paraSpaceAfter:6}}];
+  c.key.slice(1,4).forEach((k,i,a)=>{
+   arr.push({text:'\u200B',options:{color:AT,bullet:{code:'2022',color:AT}}});
+   const rr=runs(k,AT,t.ink);
+   rr.forEach((r,j,rrr)=>{
+    const o=Object.assign({},r.options);
+    if(j===rrr.length-1&&i<a.length-1)o.breakLine=true;
+    arr.push({text:r.text,options:o});
+   });
+  });
   s.addText(arr,{x:X+.22,y,w:UW-.26,h,fontFace:FONT,fontSize:pt-2,color:t.ink,valign:'middle',margin:0,fit:'shrink'});
  };
 
- // Accurate Calibri line-wrap estimate
- const CW=0.45,LH=1.24;
- const estLines=(txt,widthIn,pt)=>Math.max(1,Math.ceil((strip(txt).length)/(Math.floor((widthIn*72)/(pt*CW))||1)));
-
  if(c.t==='tl'){
-  const DW=2.0, TW=SW-3.15;
+  const DW=1.66,GAP=.19,TW=UW-DW-GAP,BW=UW-BI;
   const seq=[];let curPts=null;
   c.ev.forEach(e=>{
    if(!e.d){
@@ -490,26 +496,27 @@ function addSlideFor(p,c,t,A,ft,SW){
    }
   });
 
-  let pt=24,blocks,total;
+  let pt=23,blocks,total;
   const measure=(pt)=>{
    const dcpl=Math.max(6,Math.floor((DW*72)/((pt-2)*CW)));
+   const lineSp=pt*LH/72;
    let tot=0;
    blocks=seq.map(b=>{
     if(b.type==='ev'){
      const txt=cleanBullet(b.e.x);
      const l1=estLines(txt,TW,pt);
      const l2=Math.max(1,Math.ceil((b.e.d||'').length/dcpl));
-     const h=Math.max(l1,l2)*pt*LH/72+.24;
+     const lines=Math.max(l1,l2);
+     const h=lines*lineSp+0.27;
      tot+=h;return{...b,txt,h};
     }else{
      let lines=0;
-     b.items.forEach(it=>{lines+=estLines(it+'  ',UW,pt)});
-     const gap=(b.items.length-1)*0.08;
-     const h=lines*pt*LH/72+gap+0.08;
+     b.items.forEach(it=>{lines+=estLines(it,BW,pt)});
+     const h=lines*lineSp+(b.items.length-1)*PARA_GAP/72;
      tot+=h;return{...b,h};
     }
    });
-   if(blocks.length&&kn)tot+=0.14;
+   if(blocks.length&&kn)tot+=KEY_GAP;
    if(kn)tot+=boxH(pt);
    return tot;
   };
@@ -519,48 +526,52 @@ function addSlideFor(p,c,t,A,ft,SW){
   let y=top+Math.max(0,(areaH-total)/2);
   blocks.forEach((b,i)=>{
    if(b.type==='ev'){
-    if(b.e.d)s.addText(b.e.d,{x:X,y,w:DW,h:b.h-.06,fontFace:FONT,fontSize:pt-2,bold:true,color:AT,valign:'top',margin:0,fit:'shrink'});
-    s.addText(runs(b.txt,AT,t.ink),{x:X+DW+.15,y,w:TW,h:b.h-.06,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,fit:'shrink'});
+    if(b.e.d)s.addText(b.e.d,{x:X,y,w:DW,h:b.h-.06,fontFace:FONT,fontSize:pt-2,bold:true,color:AT,valign:'top',margin:0,fit:'shrink',lineSpacing:Math.round((pt-2)*LH)});
+    s.addText(runs(b.txt,AT,t.ink),{x:X+DW+GAP,y,w:TW,h:b.h-.06,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,fit:'shrink',lineSpacing:Math.round(pt*LH)});
    }else{
     const arr=[];
     b.items.forEach((it,idx)=>{
-     [{text:'•  ',options:{color:AT}}].concat(runs(it,AT,t.ink)).forEach((r,j,rr)=>{
+     arr.push({text:'\u200B',options:{color:AT,bullet:{code:'2022',color:AT},paraSpaceAfter:idx<b.items.length-1?PARA_GAP:0}});
+     const rr=runs(it,AT,t.ink);
+     rr.forEach((r,j,rrr)=>{
       const o=Object.assign({},r.options);
-      if(j===rr.length-1&&idx<b.items.length-1)o.breakLine=true;
+      if(j===rrr.length-1&&idx<b.items.length-1)o.breakLine=true;
       arr.push({text:r.text,options:o});
      });
     });
-    s.addText(arr,{x:X,y,w:UW,h:b.h-.04,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,paraSpaceAfter:3,fit:'shrink'});
+    s.addText(arr,{x:X,y,w:UW,h:b.h,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,fit:'shrink',lineSpacing:Math.round(pt*LH)});
    }
    y+=b.h;
-   if(i<blocks.length-1){
-    const next=blocks[i+1];
-    if(b.type==='ev'||next.type==='ev')s.addShape(p.ShapeType.line,{x:X,y:y-.04,w:UW,h:0,line:{color:t.line,width:.75}});
+   if(b.type==='ev'&&(i<blocks.length-1||kn)){
+    s.addShape(p.ShapeType.line,{x:X,y:y-.04,w:UW,h:0,line:{color:t.line,width:.75}});
    }
   });
-  if(kn)drawKey(y+(blocks.length?0.14:0),pt);
+  if(kn)drawKey(y+(blocks.length?KEY_GAP:0),pt);
  }else{
-  let pt=26,total,linesCount;
+  const BW=UW-BI;
+  let pt=23,total;
   const measure=(pt)=>{
    let lines=0;
-   c.lines.forEach(l=>{lines+=estLines(cleanBullet(l)+'  ',UW,pt)});
-   linesCount=lines;
-   const gap=(c.lines.length-1)*0.14;
-   const bh=lines*pt*LH/72+gap+0.1;
-   return bh+(kn?0.14+boxH(pt):0);
+   c.lines.forEach(l=>{lines+=estLines(cleanBullet(l),BW,pt)});
+   const bh=lines*(pt*LH/72)+(c.lines.length-1)*PARA_GAP/72;
+   return bh+(kn?KEY_GAP+boxH(pt):0);
   };
   for(;pt>=14;pt--){total=measure(pt);if(total<=areaH)break}
   if(pt<14){pt=14;total=measure(14)}
-  const bh=total-(kn?0.14+boxH(pt):0);
+  const bh=total-(kn?KEY_GAP+boxH(pt):0);
   const y0=top+Math.max(0,(areaH-total)/2);
   const arr=[];
-  c.lines.forEach((l,i)=>[{text:'•  ',options:{color:AT}}].concat(runs(cleanBullet(l),AT,t.ink)).forEach((r,j,rr)=>{
-   const o=Object.assign({},r.options);
-   if(j===rr.length-1&&i<c.lines.length-1)o.breakLine=true;
-   arr.push({text:r.text,options:o});
-  }));
-  s.addText(arr,{x:X,y:y0,w:UW,h:bh,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,paraSpaceAfter:6,fit:'shrink'});
-  if(kn)drawKey(y0+bh+0.14,pt);
+  c.lines.forEach((l,i)=>{
+   arr.push({text:'\u200B',options:{color:AT,bullet:{code:'2022',color:AT},paraSpaceAfter:i<c.lines.length-1?PARA_GAP:0}});
+   const rr=runs(cleanBullet(l),AT,t.ink);
+   rr.forEach((r,j,rrr)=>{
+    const o=Object.assign({},r.options);
+    if(j===rrr.length-1&&i<c.lines.length-1)o.breakLine=true;
+    arr.push({text:r.text,options:o});
+   });
+  });
+  s.addText(arr,{x:X,y:y0,w:UW,h:bh,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,fit:'shrink',lineSpacing:Math.round(pt*LH)});
+  if(kn)drawKey(y0+bh+KEY_GAP,pt);
  }
  s.addNotes((c.raw||[]).join('\n'));
 }
@@ -570,8 +581,8 @@ async function saveEditable(){
   const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title=title||'Banner';
   const t=PAL(),A=(toHex($('#cn').value.trim())||'#0d9488').slice(1).toUpperCase(),ft=$('#ft').value.trim(),SW=12.333,R=p.ShapeType.rect;
   if(title){const s=p.addSlide();s.background={color:t.bg};
-   s.addShape(R,{x:.5,y:2.7,w:SW,h:2.1,fill:{color:'090F12'},line:{color:'090F12',width:0}});
-   s.addShape(R,{x:.5,y:2.7,w:.2,h:2.1,fill:{color:A},line:{color:A,width:0}});
+   s.addShape(R,{x:.5,y:2.7,w:SW,h:2.1,fill:{color:'090F12'},line:{type:'none',color:'090F12',width:.5,transparency:100}});
+   s.addShape(R,{x:.5,y:2.7,w:.2,h:2.1,fill:{color:A},line:{type:'none',color:A,width:.5,transparency:100}});
    s.addText(title,{x:1.1,y:2.7,w:SW-1,h:2.1,fontFace:FONT,fontSize:44,bold:true,color:'FFFFFF',valign:'middle',margin:0,fit:'shrink'});
    if(ft)s.addText(ft,{x:.8,y:6.55,w:SW-.6,h:.35,fontFace:FONT,fontSize:11,color:t.mute,align:'right',margin:0});
    s.addNotes('# '+title)}
