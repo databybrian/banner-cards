@@ -312,6 +312,12 @@ function makeNode(i,forced){
  if(solid){const c=w.lastElementChild;c.style.borderRadius='0';c.style.border='0'}
  return w;
 }
+function makeTitleNode(){
+ const w=document.createElement('div');w.className='xw';
+ w.style.cssText='width:640px;height:360px;background:var(--bg);justify-content:center;';
+ w.innerHTML=`<div class="hdr" style="margin:0 26px;padding:22px 24px 22px 30px;border:0;border-left:10px solid var(--g);border-radius:0"><h2 style="font-size:34px;line-height:1.25">${esc(title)}</h2></div>`;
+ return w;
+}
 function fit(w){
  const c=w.lastElementChild;let s=+$('#fs').value/100;w.style.setProperty('--fs',s);
  while(s>0.4&&(c.scrollHeight>c.clientHeight+1||w.scrollHeight>w.clientHeight+1)){s=Math.round((s-0.03)*100)/100;w.style.setProperty('--fs',s)}
@@ -342,6 +348,12 @@ async function snap(i,forced){
  try{const cv=await html2canvas(n,{scale:+$('#q').value,backgroundColor:bg||null,logging:false,useCORS:true});
   return await new Promise(r=>cv.toBlob(r,'image/png'))}finally{n.remove()}
 }
+async function snapTitle(){
+ const n=makeTitleNode();stage.appendChild(n);
+ const themeBg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+ try{const cv=await html2canvas(n,{scale:+$('#q').value,backgroundColor:themeBg,logging:false,useCORS:true});
+  return await new Promise(r=>cv.toBlob(r,'image/png'))}finally{n.remove()}
+}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 const slug=()=>(title||'banner').replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'')||'banner';
 const nm=i=>`card-${String(i+1).padStart(2,'0')}.png`;
@@ -361,13 +373,15 @@ async function saveAll(){
  }catch(e){say('Export failed: '+e.message)}
 }
 async function savePdf(){
- if(!cards.length)return say('Nothing to export yet.');
+ const hasTitle=!!title;
+ const N=cards.length+(hasTitle?1:0);
+ if(!N)return say('Nothing to export yet.');
  try{
   const enc=new TextEncoder(),parts=[],offs=[];
   let len=0;
   const put=s=>{const b=typeof s==='string'?enc.encode(s):s;parts.push(b);len+=b.length};
   put('%PDF-1.4\n');
-  const N=cards.length,W=960,H=540,total=2+N*3;
+  const W=960,H=540,total=2+N*3;
   const startObj=id=>{offs[id]=len;put(`${id} 0 obj\n`)};
   const endObj=()=>put('endobj\n');
 
@@ -377,9 +391,7 @@ async function savePdf(){
 
   const themeBg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#070c0e';
 
-  for(let i=0;i<N;i++){
-   say(`Building PDF slide ${i+1} of ${N}…`);
-   const blob=await snap(i,'wd');
+  const addImagePage=async(pageIdx,blob)=>{
    const bmp=await createImageBitmap(blob);
    const cv=document.createElement('canvas');
    cv.width=bmp.width;cv.height=bmp.height;
@@ -391,16 +403,26 @@ async function savePdf(){
    const jpg=new Uint8Array(bin.length);
    for(let k=0;k<bin.length;k++)jpg[k]=bin.charCodeAt(k);
 
-   const pageId=3+i*3,imgId=4+i*3,contId=5+i*3;
+   const pageId=3+pageIdx*3,imgId=4+pageIdx*3,contId=5+pageIdx*3;
    startObj(pageId);
-   put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contId} 0 R >>\n`);
+   put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im${pageIdx} ${imgId} 0 R >> >> /Contents ${contId} 0 R >>\n`);
    endObj();
    startObj(imgId);
    put(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
    put(jpg);put('\nendstream\n');endObj();
-   const cont=`q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`;
+   const cont=`q ${W} 0 0 ${H} 0 0 cm /Im${pageIdx} Do Q`;
    startObj(contId);
    put(`<< /Length ${cont.length} >>\nstream\n${cont}\nendstream\n`);endObj();
+  };
+
+  let pageIdx=0;
+  if(hasTitle){
+   say(`Building PDF slide 1 of ${N}…`);
+   await addImagePage(pageIdx++,await snapTitle());
+  }
+  for(let i=0;i<cards.length;i++){
+   say(`Building PDF slide ${pageIdx+1} of ${N}…`);
+   await addImagePage(pageIdx++,await snap(i,'wd'));
   }
 
   const xrefOff=len;
@@ -433,35 +455,112 @@ function addSlideFor(p,c,t,A,ft,SW){
  }
  const bottom=ft?6.45:6.8,areaH=bottom-top;
  if(ft)s.addText(ft,{x:.8,y:6.55,w:SW-.6,h:.35,fontFace:FONT,fontSize:11,color:t.mute,align:'right',valign:'middle',margin:0});
+
+ const X=.82, UW=SW-.62;
  const kn=c.key.length?Math.min(c.key.length,4):0;
- const boxH=pt=>kn?(kn*(pt-2)*1.5/72+.35):0;
- const drawKey=(y,pt)=>{if(!kn)return;const h=boxH(pt);
-  s.addShape(R,{x:.8,y,w:SW-.6,h,fill:{color:AC,transparency:86},line:{color:AC,width:0}});
-  s.addShape(R,{x:.8,y,w:.07,h,fill:{color:AC},line:{color:AC,width:0}});
+ const boxH=pt=>kn?(kn*(pt-2)*1.32/72+.34):0;
+ const drawKey=(y,pt)=>{
+  if(!kn)return;
+  const h=boxH(pt);
+  s.addShape(R,{x:X,y,w:UW,h,fill:{color:AC,transparency:86},line:{color:AC,width:0}});
+  s.addShape(R,{x:X,y,w:.07,h,fill:{color:AC},line:{color:AC,width:0}});
   const arr=[{text:strip(c.key[0]),options:{bold:true,color:AT,breakLine:kn>1}}];
-  c.key.slice(1,4).forEach((k,i,a)=>[{text:'•  ',options:{color:AT}}].concat(runs(k,AT,t.ink)).forEach((r,j,rr)=>{const o=Object.assign({},r.options);if(j===rr.length-1&&i<a.length-1)o.breakLine=true;arr.push({text:r.text,options:o})}));
-  s.addText(arr,{x:1.05,y,w:SW-1.1,h,fontFace:FONT,fontSize:pt-2,color:t.ink,valign:'middle',margin:0,fit:'shrink'})};
+  c.key.slice(1,4).forEach((k,i,a)=>[{text:'•  ',options:{color:AT}}].concat(runs(k,AT,t.ink)).forEach((r,j,rr)=>{
+   const o=Object.assign({},r.options);
+   if(j===rr.length-1&&i<a.length-1)o.breakLine=true;
+   arr.push({text:r.text,options:o});
+  }));
+  s.addText(arr,{x:X+.22,y,w:UW-.26,h,fontFace:FONT,fontSize:pt-2,color:t.ink,valign:'middle',margin:0,fit:'shrink'});
+ };
+
+ // Accurate Calibri line-wrap estimate
+ const CW=0.45,LH=1.24;
+ const estLines=(txt,widthIn,pt)=>Math.max(1,Math.ceil((strip(txt).length)/(Math.floor((widthIn*72)/(pt*CW))||1)));
+
  if(c.t==='tl'){
-  const W=SW-3.2;let pt=24,rows,total;
-  for(;pt>=12;pt--){const cpl=Math.max(10,Math.floor(W*72/(pt*.52))),dcpl=Math.max(6,Math.floor(2*72/((pt-2)*.55)));
-   rows=c.ev.map(e=>{const txt=cleanBullet(e.x),l1=Math.max(1,Math.ceil((strip(txt).length+(e.d?'':'2'))/cpl)),l2=Math.ceil((e.d||'').length/dcpl)||1;return{e,txt,h:Math.max(l1,l2)*pt*1.22/72+.3}});
-   total=rows.reduce((a,r)=>a+r.h,0)+(kn?boxH(pt)+.2:0);if(total<=areaH)break}
-  let y=top+Math.max(0,(areaH-total)/2);
-  rows.forEach((r,i)=>{
-   const isB=!r.e.d;
-   if(r.e.d)s.addText(r.e.d,{x:.8,y,w:2,h:r.h-.1,fontFace:FONT,fontSize:pt-2,bold:true,color:AT,valign:'top',margin:0,fit:'shrink'});
-   const body=isB?[{text:'•  ',options:{color:AT}}].concat(runs(r.txt,AT,t.ink)):runs(r.txt,AT,t.ink);
-   s.addText(body,{x:r.e.d?3:.8,y,w:r.e.d?W:SW-.6,h:r.h-.1,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,fit:'shrink'});
-   y+=r.h;if(i<rows.length-1&&!(isB&&!rows[i+1].e.d))s.addShape(p.ShapeType.line,{x:.8,y:y-.1,w:SW-.6,h:0,line:{color:t.line,width:.75}});
+  const DW=2.0, TW=SW-3.15;
+  const seq=[];let curPts=null;
+  c.ev.forEach(e=>{
+   if(!e.d){
+    if(!curPts){curPts={type:'pts',items:[]};seq.push(curPts)}
+    curPts.items.push(cleanBullet(e.x));
+   }else{
+    curPts=null;
+    seq.push({type:'ev',e});
+   }
   });
-  drawKey(y+.05,pt);
+
+  let pt=24,blocks,total;
+  const measure=(pt)=>{
+   const dcpl=Math.max(6,Math.floor((DW*72)/((pt-2)*CW)));
+   let tot=0;
+   blocks=seq.map(b=>{
+    if(b.type==='ev'){
+     const txt=cleanBullet(b.e.x);
+     const l1=estLines(txt,TW,pt);
+     const l2=Math.max(1,Math.ceil((b.e.d||'').length/dcpl));
+     const h=Math.max(l1,l2)*pt*LH/72+.24;
+     tot+=h;return{...b,txt,h};
+    }else{
+     let lines=0;
+     b.items.forEach(it=>{lines+=estLines(it+'  ',UW,pt)});
+     const gap=(b.items.length-1)*0.08;
+     const h=lines*pt*LH/72+gap+0.08;
+     tot+=h;return{...b,h};
+    }
+   });
+   if(blocks.length&&kn)tot+=0.14;
+   if(kn)tot+=boxH(pt);
+   return tot;
+  };
+  for(;pt>=12;pt--){total=measure(pt);if(total<=areaH)break}
+  if(pt<12){pt=12;total=measure(12)}
+
+  let y=top+Math.max(0,(areaH-total)/2);
+  blocks.forEach((b,i)=>{
+   if(b.type==='ev'){
+    if(b.e.d)s.addText(b.e.d,{x:X,y,w:DW,h:b.h-.06,fontFace:FONT,fontSize:pt-2,bold:true,color:AT,valign:'top',margin:0,fit:'shrink'});
+    s.addText(runs(b.txt,AT,t.ink),{x:X+DW+.15,y,w:TW,h:b.h-.06,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,fit:'shrink'});
+   }else{
+    const arr=[];
+    b.items.forEach((it,idx)=>{
+     [{text:'•  ',options:{color:AT}}].concat(runs(it,AT,t.ink)).forEach((r,j,rr)=>{
+      const o=Object.assign({},r.options);
+      if(j===rr.length-1&&idx<b.items.length-1)o.breakLine=true;
+      arr.push({text:r.text,options:o});
+     });
+    });
+    s.addText(arr,{x:X,y,w:UW,h:b.h-.04,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,paraSpaceAfter:3,fit:'shrink'});
+   }
+   y+=b.h;
+   if(i<blocks.length-1){
+    const next=blocks[i+1];
+    if(b.type==='ev'||next.type==='ev')s.addShape(p.ShapeType.line,{x:X,y:y-.04,w:UW,h:0,line:{color:t.line,width:.75}});
+   }
+  });
+  if(kn)drawKey(y+(blocks.length?0.14:0),pt);
  }else{
-  const W=SW-1.6;let pt=28,total;
-  for(;pt>=14;pt--){const cpl=Math.max(10,Math.floor(W*72/(pt*.52)));total=c.lines.reduce((a,l)=>a+Math.ceil((strip(l).length+2)/cpl)*pt*1.3/72+.15,0)+(kn?boxH(pt)+.2:0);if(total<=areaH)break}
-  const arr=[];c.lines.forEach((l,i)=>[{text:'•  ',options:{color:AT}}].concat(runs(cleanBullet(l),AT,t.ink)).forEach((r,j,rr)=>{const o=Object.assign({},r.options);if(j===rr.length-1&&i<c.lines.length-1)o.breakLine=true;arr.push({text:r.text,options:o})}));
-  const th=total-(kn?boxH(pt)+.2:0),y0=top+Math.max(0,(areaH-total)/2);
-  s.addText(arr,{x:.9,y:y0,w:W,h:th,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,paraSpaceAfter:8,fit:'shrink'});
-  drawKey(y0+th+.2,pt);
+  let pt=26,total,linesCount;
+  const measure=(pt)=>{
+   let lines=0;
+   c.lines.forEach(l=>{lines+=estLines(cleanBullet(l)+'  ',UW,pt)});
+   linesCount=lines;
+   const gap=(c.lines.length-1)*0.14;
+   const bh=lines*pt*LH/72+gap+0.1;
+   return bh+(kn?0.14+boxH(pt):0);
+  };
+  for(;pt>=14;pt--){total=measure(pt);if(total<=areaH)break}
+  if(pt<14){pt=14;total=measure(14)}
+  const bh=total-(kn?0.14+boxH(pt):0);
+  const y0=top+Math.max(0,(areaH-total)/2);
+  const arr=[];
+  c.lines.forEach((l,i)=>[{text:'•  ',options:{color:AT}}].concat(runs(cleanBullet(l),AT,t.ink)).forEach((r,j,rr)=>{
+   const o=Object.assign({},r.options);
+   if(j===rr.length-1&&i<c.lines.length-1)o.breakLine=true;
+   arr.push({text:r.text,options:o});
+  }));
+  s.addText(arr,{x:X,y:y0,w:UW,h:bh,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,paraSpaceAfter:6,fit:'shrink'});
+  if(kn)drawKey(y0+bh+0.14,pt);
  }
  s.addNotes((c.raw||[]).join('\n'));
 }
