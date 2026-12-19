@@ -109,6 +109,10 @@ a.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px
 .ev.nd{grid-template-columns:1fr}
 .d{color:var(--g);font-weight:700;font-size:calc(14px*var(--fs))}
 .ev p{margin:0;font-size:calc(15px*var(--fs));line-height:1.4}
+/* Structured body bullets (distinct from .key highlight box) */
+.pts{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.pts li{position:relative;padding-left:18px;margin:0;font-size:calc(15.5px*var(--fs));line-height:1.45;color:var(--ink)}
+.pts li::before{content:"";position:absolute;left:1px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 0 2px var(--gt)}
 .key{background:var(--gt);border-left:4px solid var(--g);padding:8px 12px;margin:8px 0 2px;border-radius:4px;font-size:calc(14px*var(--fs))}
 .key b{color:var(--g)}
 .ft{margin-top:auto;padding:6px 14px;font-size:calc(12px*var(--fs));color:var(--mute);border-top:1px solid var(--line);text-align:right}
@@ -136,7 +140,7 @@ a.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px
   </div>
 </header>
 <div class="wrap">
-<p class="sub">Paste text, pick a colour, and the cards rebuild live. Export each card as a PNG, zip, or PowerPoint.</p>
+<p class="sub">Paste text, pick a colour, and the cards rebuild live. Export each card as a PNG, zip, PDF slides, or editable PowerPoint.</p>
 <div class="panel">
 <textarea id="src" spellcheck="false" aria-label="Formatted text"></textarea>
 
@@ -185,11 +189,11 @@ a.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px
   <button class="b primary" id="all">Save all (zip)</button>
   <button class="b primary" id="ppte">PowerPoint (editable)</button>
   <span class="ctl-actions-sep" aria-hidden="true"></span>
-  <button class="b alt" id="ppt">PowerPoint (images)</button>
+  <button class="b alt" id="pdf">Export PDF (slides)</button>
   <button class="b alt" id="shr">Share all</button>
 </div>
 
-<p class="ctl-export-note">Exports: Wide 3x = 1920×1080, Square 3x = 1080×1080, Story 3x = 1080×1920, Instagram 4:5 3x = 1080×1350. Text shrinks automatically so every card keeps its exact size. The editable PowerPoint is always 16:9, with real text boxes and shapes you can edit.</p>
+<p class="ctl-export-note">Exports: Wide 3x = 1920×1080, Square 3x = 1080×1080, Story 3x = 1080×1920, Instagram 4:5 3x = 1080×1350. Text shrinks automatically so every card keeps its exact size. The editable PowerPoint and PDF slides are always 16:9.</p>
 </div>
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="page-title"></div>
@@ -214,11 +218,21 @@ Mar 2025 | Baseline assessments covered 2,160 households, achieving 90% of the p
 > 30 communities covered.
 > 28% reported adequate food consumption.
 
+## Global Development | Multi-Year Progress
+Country-level indicators reveal development progress across multiple years.
+Countries can be compared after reaching similar baseline thresholds.
+Trajectories highlight progress bands, exceptional outcomes and differences between countries.
+Small comparison groups require explicit uncertainty and sample-size warnings.
+> Open data sources
+> World Bank Open Data
+> Country-level development indicators
+
 A plain card keeps your lines as written.
 Words in **stars** take the accent colour.`;
 let title='',cards=[],rescued=false,SUPPORT='';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strip=t=>(t||'').replace(/\*\*/g,'');
+const cleanBullet=t=>String(t||'').replace(/^[-•*]\s+/,'');
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="acc">$1</span>');
 const say=t=>{$('#msg').textContent=t};
 const stage=document.createElement('div');stage.style.cssText='position:fixed;left:-99999px;top:0';document.body.appendChild(stage);
@@ -244,7 +258,15 @@ function parse(text){
   const l=raw.trim();
   if(!l){flush();continue}
   if(/^#\s/.test(l)){t=strip(l.slice(2)).trim();flush();continue}
-  if(l.startsWith('##')){flush();const [when,ttl,flag]=strip(l.replace(/^##\s*/,'')).split('|').map(x=>x.trim());cur={t:'tl',when:when||'',ttl:ttl||'',proj:/proj/i.test(flag||''),ev:[],key:[],raw:[l]};continue}
+  if(l.startsWith('##')){
+   flush();
+   const parts=strip(l.replace(/^##\s*/,'')).split('|').map(x=>x.trim());
+   const when=parts.length>1?parts[0]:'';
+   const ttl=parts.length>1?parts[1]:(parts[0]||'');
+   const flag=parts.length>2?parts[2]:'';
+   cur={t:'tl',when,ttl,proj:/proj/i.test(flag||''),ev:[],key:[],raw:[l]};
+   continue
+  }
   if(l.startsWith('>')){if(!cur)cur={t:'pl',lines:[],key:[],raw:[]};cur.raw.push(l);cur.key.push(l.slice(1).trim());continue}
   if(!cur)cur={t:'pl',lines:[],key:[],raw:[]};
   cur.raw.push(l);
@@ -264,13 +286,24 @@ function parse(text){
 function cardHTML(c,foot){
  const kb=c.key.length?`<div class="key"><b>${esc(strip(c.key[0]))}</b>${c.key.length>1?'<ul style="margin:6px 0 0;padding-left:18px">'+c.key.slice(1).map(k=>`<li>${fmt(k)}</li>`).join('')+'</ul>':''}</div>`:'';
  if(c.t==='tl'){
-  const evs=c.ev.map(e=>e.d?`<div class="ev"><span class="d">${esc(e.d)}</span><p>${fmt(e.x)}</p></div>`:`<div class="ev nd"><p>${fmt(e.x)}</p></div>`).join('');
-  return `<section class="banner${c.proj?' proj':''}"><div class="bh"><span class="when">${esc(c.when)}</span><h2>${esc(c.ttl)}</h2></div><div class="bb">${evs}${kb}</div>${foot}</section>`;
+  const parts=[];let pts=[];
+  const flushPts=()=>{
+   if(!pts.length)return;
+   parts.push(`<ul class="pts">${pts.map(x=>`<li>${fmt(cleanBullet(x))}</li>`).join('')}</ul>`);
+   pts=[];
+  };
+  c.ev.forEach(e=>{
+   if(!e.d){pts.push(e.x);return}
+   flushPts();
+   parts.push(`<div class="ev"><span class="d">${esc(e.d)}</span><p>${fmt(cleanBullet(e.x))}</p></div>`);
+  });
+  flushPts();
+  return `<section class="banner${c.proj?' proj':''}"><div class="bh">${c.when?`<span class="when">${esc(c.when)}</span>`:''}<h2>${esc(c.ttl)}</h2></div><div class="bb">${parts.join('')}${kb}${foot}</div></section>`;
  }
- return `<div class="card"><p>${c.lines.map(fmt).join('<br>')}</p>${kb}${foot}</div>`;
+ return `<div class="card"><ul class="pts">${c.lines.map(x=>`<li>${fmt(cleanBullet(x))}</li>`).join('')}</ul>${kb}${foot}</div>`;
 }
-function makeNode(i){
- const P=PRE[$('#size').value],solid=$('#solid').checked,ft=$('#ft').value.trim();
+function makeNode(i,forced){
+ const P=PRE[forced||$('#size').value],solid=$('#solid').checked,ft=$('#ft').value.trim();
  const w=document.createElement('div');w.className='xw';
  w.style.cssText=`width:${P.w}px;height:${P.h}px;`+(solid?'background:var(--bg)':'');
  let h='';
@@ -302,9 +335,10 @@ function render(){
  layout();
  if(rescued)say('Some blocks had no "##" header, so the first line of each was used as the card header.');
 }
-async function snap(i){
- const solid=$('#solid').checked,n=makeNode(i);stage.appendChild(n);fit(n);
- const bg=solid?getComputedStyle(document.documentElement).getPropertyValue('--bg').trim():null;
+async function snap(i,forced){
+ const solid=$('#solid').checked,n=makeNode(i,forced);stage.appendChild(n);fit(n);
+ const themeBg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+ const bg=solid?themeBg:(forced?themeBg:null);
  try{const cv=await html2canvas(n,{scale:+$('#q').value,backgroundColor:bg||null,logging:false,useCORS:true});
   return await new Promise(r=>cv.toBlob(r,'image/png'))}finally{n.remove()}
 }
@@ -326,14 +360,57 @@ async function saveAll(){
   say('Saved zip of '+cards.length+' cards.');
  }catch(e){say('Export failed: '+e.message)}
 }
-async function savePpt(){
+async function savePdf(){
  if(!cards.length)return say('Nothing to export yet.');
  try{
-  const P=PRE[$('#size').value],r=P.w/P.h,W=r>=1?13.333:13.333*r,H=r>=1?13.333/r:13.333;
-  const p=new PptxGenJS();p.defineLayout({name:'CARD',width:W,height:H});p.layout='CARD';
-  for(let i=0;i<cards.length;i++){say(`Building slide ${i+1} of ${cards.length}…`);const b=await snap(i);const d=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)});p.addSlide().addImage({data:d,x:0,y:0,w:W,h:H})}
-  await p.writeFile({fileName:slug()+'.pptx'});say('Saved PowerPoint.');
- }catch(e){say('PowerPoint failed: '+e.message)}
+  const enc=new TextEncoder(),parts=[],offs=[];
+  let len=0;
+  const put=s=>{const b=typeof s==='string'?enc.encode(s):s;parts.push(b);len+=b.length};
+  put('%PDF-1.4\n');
+  const N=cards.length,W=960,H=540,total=2+N*3;
+  const startObj=id=>{offs[id]=len;put(`${id} 0 obj\n`)};
+  const endObj=()=>put('endobj\n');
+
+  startObj(1);put('<< /Type /Catalog /Pages 2 0 R >>\n');endObj();
+  const kids=Array.from({length:N},(_,i)=>`${3+i*3} 0 R`).join(' ');
+  startObj(2);put(`<< /Type /Pages /Kids [${kids}] /Count ${N} >>\n`);endObj();
+
+  const themeBg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#070c0e';
+
+  for(let i=0;i<N;i++){
+   say(`Building PDF slide ${i+1} of ${N}…`);
+   const blob=await snap(i,'wd');
+   const bmp=await createImageBitmap(blob);
+   const cv=document.createElement('canvas');
+   cv.width=bmp.width;cv.height=bmp.height;
+   const ctx=cv.getContext('2d');
+   ctx.fillStyle=themeBg;ctx.fillRect(0,0,cv.width,cv.height);
+   ctx.drawImage(bmp,0,0);
+   const durl=cv.toDataURL('image/jpeg',0.92);
+   const bin=atob(durl.split(',')[1]);
+   const jpg=new Uint8Array(bin.length);
+   for(let k=0;k<bin.length;k++)jpg[k]=bin.charCodeAt(k);
+
+   const pageId=3+i*3,imgId=4+i*3,contId=5+i*3;
+   startObj(pageId);
+   put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contId} 0 R >>\n`);
+   endObj();
+   startObj(imgId);
+   put(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+   put(jpg);put('\nendstream\n');endObj();
+   const cont=`q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`;
+   startObj(contId);
+   put(`<< /Length ${cont.length} >>\nstream\n${cont}\nendstream\n`);endObj();
+  }
+
+  const xrefOff=len;
+  put(`xref\n0 ${total+1}\n0000000000 65535 f \n`);
+  for(let id=1;id<=total;id++)put(`${String(offs[id]).padStart(10,'0')} 00000 n \n`);
+  put(`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xrefOff}\n%%EOF\n`);
+
+  download(new Blob(parts,{type:'application/pdf'}),slug()+'.pdf');
+  say('Saved PDF ('+N+' 16:9 slides).');
+ }catch(e){say('PDF failed: '+e.message)}
 }
 
 function runs(t,acc,col,bold){const out=[];let on=false;for(const p of t.split('**')){if(p)out.push({text:p,options:{color:on?acc:col,bold:!!bold}});on=!on}return out.length?out:[{text:' ',options:{color:col}}]}
@@ -348,9 +425,9 @@ function addSlideFor(p,c,t,A,ft,SW){
  if(c.t==='tl'){
   s.addShape(R,{x:.5,y:.5,w:SW,h:.95,fill:{color:'090F12'},line:{color:'090F12',width:0}});
   s.addShape(R,{x:.5,y:.5,w:.14,h:.95,fill:{color:AC},line:{color:AC,width:0}});
-  const cw=Math.min(3.6,(c.when||'').length*.105+.55);
+  const cw=c.when?Math.min(3.6,(c.when||'').length*.105+.55):0;
   if(c.when)s.addText(c.when,{shape:p.ShapeType.roundRect,rectRadius:.1,x:.9,y:.72,w:cw,h:.5,fill:{color:AC},color:proj?'000000':onAcc(A),fontFace:FONT,fontSize:14,bold:true,align:'center',valign:'middle',margin:0});
-  const tx=.9+(c.when?cw+.25:0);
+  const tx=c.when?.9+cw+.25:.9;
   s.addText(c.ttl||'',{x:tx,y:.5,w:.5+SW-tx-.2,h:.95,fontFace:FONT,fontSize:26,bold:true,color:'FFFFFF',valign:'middle',margin:0,fit:'shrink'});
   top=1.65;
  }
@@ -367,19 +444,21 @@ function addSlideFor(p,c,t,A,ft,SW){
  if(c.t==='tl'){
   const W=SW-3.2;let pt=24,rows,total;
   for(;pt>=12;pt--){const cpl=Math.max(10,Math.floor(W*72/(pt*.52))),dcpl=Math.max(6,Math.floor(2*72/((pt-2)*.55)));
-   rows=c.ev.map(e=>{const l1=Math.max(1,Math.ceil(strip(e.x).length/cpl)),l2=Math.ceil((e.d||'').length/dcpl)||1;return{e,h:Math.max(l1,l2)*pt*1.22/72+.3}});
+   rows=c.ev.map(e=>{const txt=cleanBullet(e.x),l1=Math.max(1,Math.ceil((strip(txt).length+(e.d?'':'2'))/cpl)),l2=Math.ceil((e.d||'').length/dcpl)||1;return{e,txt,h:Math.max(l1,l2)*pt*1.22/72+.3}});
    total=rows.reduce((a,r)=>a+r.h,0)+(kn?boxH(pt)+.2:0);if(total<=areaH)break}
   let y=top+Math.max(0,(areaH-total)/2);
   rows.forEach((r,i)=>{
+   const isB=!r.e.d;
    if(r.e.d)s.addText(r.e.d,{x:.8,y,w:2,h:r.h-.1,fontFace:FONT,fontSize:pt-2,bold:true,color:AT,valign:'top',margin:0,fit:'shrink'});
-   s.addText(runs(r.e.x,AT,t.ink),{x:r.e.d?3:.8,y,w:r.e.d?W:SW-.6,h:r.h-.1,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,fit:'shrink'});
-   y+=r.h;if(i<rows.length-1)s.addShape(p.ShapeType.line,{x:.8,y:y-.1,w:SW-.6,h:0,line:{color:t.line,width:.75}});
+   const body=isB?[{text:'•  ',options:{color:AT}}].concat(runs(r.txt,AT,t.ink)):runs(r.txt,AT,t.ink);
+   s.addText(body,{x:r.e.d?3:.8,y,w:r.e.d?W:SW-.6,h:r.h-.1,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,fit:'shrink'});
+   y+=r.h;if(i<rows.length-1&&!(isB&&!rows[i+1].e.d))s.addShape(p.ShapeType.line,{x:.8,y:y-.1,w:SW-.6,h:0,line:{color:t.line,width:.75}});
   });
   drawKey(y+.05,pt);
  }else{
   const W=SW-1.6;let pt=28,total;
-  for(;pt>=14;pt--){const cpl=Math.max(10,Math.floor(W*72/(pt*.52)));total=c.lines.reduce((a,l)=>a+Math.ceil(strip(l).length/cpl)*pt*1.3/72+.15,0)+(kn?boxH(pt)+.2:0);if(total<=areaH)break}
-  const arr=[];c.lines.forEach((l,i)=>runs(l,AT,t.ink).forEach((r,j,rr)=>{const o=Object.assign({},r.options);if(j===rr.length-1&&i<c.lines.length-1)o.breakLine=true;arr.push({text:r.text,options:o})}));
+  for(;pt>=14;pt--){const cpl=Math.max(10,Math.floor(W*72/(pt*.52)));total=c.lines.reduce((a,l)=>a+Math.ceil((strip(l).length+2)/cpl)*pt*1.3/72+.15,0)+(kn?boxH(pt)+.2:0);if(total<=areaH)break}
+  const arr=[];c.lines.forEach((l,i)=>[{text:'•  ',options:{color:AT}}].concat(runs(cleanBullet(l),AT,t.ink)).forEach((r,j,rr)=>{const o=Object.assign({},r.options);if(j===rr.length-1&&i<c.lines.length-1)o.breakLine=true;arr.push({text:r.text,options:o})}));
   const th=total-(kn?boxH(pt)+.2:0),y0=top+Math.max(0,(areaH-total)/2);
   s.addText(arr,{x:.9,y:y0,w:W,h:th,fontFace:FONT,fontSize:pt,color:t.ink,valign:'top',margin:0,paraSpaceAfter:8,fit:'shrink'});
   drawKey(y0+th+.2,pt);
@@ -408,7 +487,7 @@ async function shareAll(){
  catch(e){if(e&&e.name==='AbortError')say('Cancelled.');else{say('Share failed, saving a zip instead.');await saveAll()}}
 }
 $('#out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...document.querySelectorAll('#out .item')].indexOf(b.closest('.item'));b.dataset.a==='s'?save(i):copy(i)});
-$('#all').onclick=saveAll;$('#ppt').onclick=savePpt;$('#ppte').onclick=saveEditable;$('#shr').onclick=shareAll;
+$('#all').onclick=saveAll;$('#pdf').onclick=savePdf;$('#ppte').onclick=saveEditable;$('#shr').onclick=shareAll;
 ['src','size','q','ft','solid','hdr'].forEach(id=>{$('#'+id).addEventListener('input',render);$('#'+id).addEventListener('change',render)});
 $('#theme').addEventListener('change',e=>{setTheme(e.target.value);render()});
 $('#fs').addEventListener('input',e=>{$('#fsv').textContent=e.target.value+'%';render()});

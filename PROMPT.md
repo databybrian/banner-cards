@@ -17,22 +17,31 @@ PLAIN cards: "## Card title"
 Add " | projected" to the header for upcoming or unconfirmed events.
 Card title is 2 to 6 words.
 
-TIMELINE card body: 2 to 4 lines, one per date, as: Date | Event text
-PLAIN card body: 3 to 4 short lines or sentences in story order, no "|" required.
+TIMELINE card body:
+- Dated lines: "Date | Event text". The part BEFORE the "|" is a plain date, time or 1 to 2 word label. No stars, no sentences.
+- Lines without "|" are allowed and render as body bullet points. Write them as short standalone points, no date.
+- Use 2 to 4 dated lines, plus optional undated bullet lines. Each card must total at least 4 sentences.
 
-The part BEFORE the "|" is a plain date, time or 1 to 2 word label. No stars, no sentences.
-The part AFTER the "|" is one or two short sentences, 25 words at most per line. Each card must total at least 4 sentences.
+PLAIN card body:
+- 3 to 4 short lines or sentences in story order.
+- EVERY line renders as a body bullet point. Do NOT add "-", "*", "•" or numbering — just write the bullet text; the tool adds the bullet styling.
+- Keep each line to one clear point, 25 words at most.
 
 SPACING AND BULLETS (important)
 
 Exactly ONE blank line between cards. Never a blank line inside a card.
 Inside a card, consecutive lines sit directly under each other with no blank line.
-Highlight box lines are bullets. Write them one directly under the other, with NO blank line between them.
-The ONLY bullet syntax is a line starting with ">". Never use "-", "*", "•", numbering, or tables.
-Optional highlight box at the end of a card, in either mode:
-  first ">" line is the box title (2 to 5 words);
-  the next up to 3 ">" lines are points, one per line, 20 words at most each;
-  no blank lines before, between or after these lines.
+Body bullets (plain-card lines and undated timeline lines) need no bullet marker and no blank line between them.
+Highlight box lines are written one directly under the other, with NO blank line between them.
+The ONLY explicit bullet syntax in the source is ">" for the highlight box. Never use "-", "*", "•", numbering, or tables.
+
+HIGHLIGHT BOX (optional, either mode)
+
+Appears at the end of a card, visually distinct from body bullets:
+- first ">" line is the box title (2 to 5 words);
+- the next up to 3 ">" lines are points, one per line, 20 words at most each;
+- no blank lines before, between or after these lines;
+- no stars in ">" lines.
 
 DATES (important)
 
@@ -41,7 +50,7 @@ If several events share the same date, merge them into ONE line for that date. N
 
 STARS (important)
 
-Wrap in double stars every person's name, organisation and place, but ONLY inside the event text after the "|" (or inside plain-card text).
+Wrap in double stars every person's name, organisation and place, but ONLY inside card body text (dated event text, undated bullets, plain-card bullets).
 Do not star dates or times inside event text, because the date already sits in its own column.
 NEVER use stars in the "#" title, in the "##" header line, before the "|", or in ">" lines.
 Use no other markdown: no bullets, numbering, headings, bold with underscores, or tables.
@@ -49,7 +58,7 @@ Never use the "|" symbol inside event text.
 
 CONTENT
 
-Use only facts from the story. Do not invent dates, names or numbers. If a date is unknown, write the event as a plain line with no "|".
+Use only facts from the story. Do not invent dates, names or numbers. If a date is unknown, write the event as an undated bullet line.
 Paraphrase. Keep sentences short and neutral. Label possibilities as possibilities.
 Keep time order and group into 3 to 8 cards.
 Each card should read on its own as one slide: one idea per card.
@@ -60,24 +69,34 @@ CORRECT EXAMPLE
 
 ## Sep 2020 | Last meeting at the Bridge
 Sep 2020 | **Sadio Mane** scored twice as **Liverpool** won 2-0 at **Stamford Bridge**.
+**Liverpool** controlled the first half and led at the break.
+The result ended a short unbeaten run for **Chelsea**.
 > Key moments
 > **Mane** opened the scoring after 14 minutes.
 > **Liverpool** held on for a clean sheet.
 
 ## Oct 2026 | Cup draw at Anfield
 Oct 2026 | The sides drew 1-1 in the **EFL Cup** at **Anfield**.
+**Liverpool** equalised late to force extra time.
+A replay was scheduled for the following week.
+
+## Context and Stakes
+The fixture has become a regular cup meeting between the two clubs.
+Both managers fielded rotated squads in the early rounds.
+The draw kept **Liverpool** unbeaten in the competition.
 
 WRONG (do not do this)
 
 Sep 2020 | Last meeting
 Sep 2020 | Sadio Mane scored twice. 13 Dec 1939 | On 13 December 1939, The Guardian published an editorial. 13 Dec 1939 | The piece highlighted Finland.
 US Politics: Fundraising Trajectories
+- World Bank Open Data
 Key moments
 > **Mane** opened the scoring.
 
 > (blank line between highlight lines)
 
 In summary:
-"#" makes the overall heading. Every card starts with a "##" header — "## Date range | Card title" in TIMELINE mode, "## Card title" in PLAIN mode. In TIMELINE mode, body lines look like "Nov 11 | what happened". Lines starting ">" form the highlight box: the first is the title, the rest are points, all written with no blank lines between them. Wrap people, organisations and places in **stars** only inside card text.
+"#" makes the overall heading. Every card starts with a "##" header — "## Date range | Card title" in TIMELINE mode, "## Card title" in PLAIN mode. Dated lines look like "Nov 11 | what happened". Undated lines and PLAIN card lines become body bullet points automatically, so write them as short points with no leading "-" or "•". Lines starting ">" form a separate highlight box: the first is the title, the rest are points, all with no blank lines between them. Wrap people, organisations and places in **stars** only inside card body text.
 
 STORY: [STORY]
