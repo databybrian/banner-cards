@@ -207,7 +207,20 @@ a.b{background:var(--g);color:var(--chip);border:0;border-radius:6px;padding:9px
 'use strict';
 const $=s=>document.querySelector(s);
 const PRE={wd:{w:640,h:360},sq:{w:360,h:360},st:{w:360,h:640},ig:{w:360,h:450}};
-const COLS=['#0d9488','#60a5fa','#8fd89e','#dc2626','#f59e0b','#a0aaa2','#daabd5','#906f3f','#f6c660','#fefff9','#caac94'];
+const COLS=[
+  {c:'#0d9488',n:'Teal'},
+  {c:'#2563eb',n:'Blue'},
+  {c:'#7c3aed',n:'Violet'},
+  {c:'#db2777',n:'Pink'},
+  {c:'#dc2626',n:'Red'},
+  {c:'#ea580c',n:'Orange'},
+  {c:'#a16207',n:'Gold'},
+  {c:'#059669',n:'Emerald'},
+  {c:'#0891b2',n:'Cyan'},
+  {c:'#4d7c0f',n:'Olive'},
+  {c:'#64748b',n:'Slate'},
+  {c:'#a15216',n:'Brown'}
+];
 const SAMPLE=`# Project Kijani: Turning Data Into Impact
 
 ## Jan 2025 – Mar 2025 | Establishing the Baseline
@@ -602,12 +615,12 @@ $('#all').onclick=saveAll;$('#pdf').onclick=savePdf;$('#ppte').onclick=saveEdita
 $('#theme').addEventListener('change',e=>{setTheme(e.target.value);render()});
 $('#fs').addEventListener('input',e=>{$('#fsv').textContent=e.target.value+'%';render()});
 const sw=$('#sw');
-const swBtns=COLS.map(c=>{
+const swBtns=COLS.map(({c,n})=>{
   const b=document.createElement('button');
   b.type='button';
   b.style.background=c;
-  b.title=c;
-  b.setAttribute('aria-label','Accent '+c);
+  b.title=n+' '+c;
+  b.setAttribute('aria-label','Accent '+n);
   b.setAttribute('aria-pressed',c==='#0d9488'?'true':'false');
   b.onclick=()=>{$('#cn').value=c;setAccent(c);syncSwatches(c);render()};
   sw.appendChild(b);
